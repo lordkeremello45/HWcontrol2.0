@@ -222,19 +222,6 @@ func collectLinuxHwmonComponents(device *HardwareDevice, hwmon, source string) {
 	}
 }
 
-func appendUniqueHardwareSensor(device *HardwareDevice, sensor HardwareSensor) {
-	if device == nil {
-		return
-	}
-	for i := range device.Sensors {
-		if device.Sensors[i].ID == sensor.ID {
-			device.Sensors[i] = sensor
-			return
-		}
-	}
-	device.Sensors = append(device.Sensors, sensor)
-}
-
 func appendUniqueHardwareActuator(device *HardwareDevice, actuator HardwareActuator) {
 	for _, existing := range device.Actuators {
 		if existing.ID == actuator.ID {
