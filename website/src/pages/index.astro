@@ -7,22 +7,25 @@ const applicationSchema = {
   name: "HWcontrol2.0",
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Windows 10/11 (x64), macOS 14+ (Apple Silicon), Debian/Ubuntu-family Linux (x64; hardware access varies)",
-  description: "Open-source beta desktop software for CPU and GPU monitoring, hardware diagnostics and capability-gated fan control. Actual device support depends on the operating system, drivers, firmware and hardware.",
+  description: "Open-source beta hardware monitoring software for CPU/GPU telemetry, hardware diagnostics and capability-gated fan control. Device support depends on the OS, drivers, firmware and hardware.",
+  featureList: ["CPU and GPU telemetry", "Hardware diagnostics", "Capability-gated fan control", "Cross-platform desktop monitoring"],
+  codeRepository: "https://github.com/lordkeremello45/HWcontrol2.0",
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
   url: "https://lordkeremello45.github.io/HWcontrol2.0/",
   downloadUrl: "https://github.com/lordkeremello45/HWcontrol2.0/releases",
   isAccessibleForFree: true
 };
 ---
 <BaseLayout
-  title="HWcontrol2.0 — Open-Source Hardware Monitoring for Windows, macOS and Linux"
-  description="Monitor CPU, GPU and supported hardware with HWcontrol2.0, an open-source beta desktop app for Windows, macOS and Linux. Review platform limits, security notes and current releases."
+  title="HWcontrol2.0 — Open-Source Hardware Monitor & Fan Control for Windows, macOS and Linux"
+  description="Open-source hardware monitor for Windows, macOS and Linux. View CPU/GPU telemetry, use supported fan controls, and verify downloads with SHA-256 manifests."
   path="/"
 >
   <script type="application/ld+json" set:html={JSON.stringify(applicationSchema)} />
   <section class="hero shell">
     <div class="eyebrow">Open source · Cross-platform · Beta</div>
-    <h1>Hardware control,<br /><span>without the clutter.</span></h1>
-    <p class="lead">HWcontrol2.0 brings hardware monitoring, performance controls, diagnostics and release integrity into one focused desktop platform.</p>
+    <h1>Open-Source Hardware<br /><span>Monitoring &amp; Control</span></h1>
+    <p class="lead">Hardware control, without the clutter. HWcontrol2.0 brings CPU/GPU telemetry, supported fan controls, diagnostics and release integrity into one focused desktop platform.</p>
     <div class="actions">
       <a class="btn primary" href="#download">Download HWcontrol ↓</a>
       <a class="btn" href="https://github.com/lordkeremello45/HWcontrol2.0" target="_blank" rel="noopener noreferrer">View source ↗</a>
