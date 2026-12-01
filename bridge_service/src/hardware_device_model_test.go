@@ -185,3 +185,30 @@ func TestHardwareDeviceModelRejectsInvalidFanActuatorUnitsAndBounds(t *testing.T
 		}
 	}
 }
+
+func TestAppendUniqueHardwareSensorUpdatesExistingAndAppendsNew(t *testing.T) {
+	device := validTestHardwareDevice()
+	originalObservedAt := device.Sensors[0].ObservedAt
+	updated := HardwareSensor{
+		ID: "gpu-temp", Kind: "temperature", Unit: "celsius",
+		Value: 61.25, Source: "updated-test-adapter",
+		ObservedAt: originalObservedAt.Add(time.Minute), State: "available",
+	}
+	appendUniqueHardwareSensor(&device, updated)
+	if len(device.Sensors) != 1 {
+		t.Fatalf("expected existing sensor to be replaced without duplication; got %d sensors", len(device.Sensors))
+	}
+	if device.Sensors[0] != updated {
+		t.Fatalf("existing sensor was not updated: got %+v, want %+v", device.Sensors[0], updated)
+	}
+
+	newSensor := HardwareSensor{
+		ID: "gpu-utilization", Kind: "utilization", Unit: "percent",
+		Value: 42, Source: "test-adapter",
+		ObservedAt: originalObservedAt.Add(2 * time.Minute), State: "available",
+	}
+	appendUniqueHardwareSensor(&device, newSensor)
+	if len(device.Sensors) != 2 || device.Sensors[1] != newSensor {
+		t.Fatalf("new sensor was not appended: %+v", device.Sensors)
+	}
+}
