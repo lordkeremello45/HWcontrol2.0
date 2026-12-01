@@ -40,16 +40,18 @@ func discoverLinuxHardwareDevices(root string) []HardwareDevice {
 			model = vendor + " GPU"
 		}
 		device := HardwareDevice{
-			ID: linuxHardwareDeviceID(entry, vendorID, productID, "gpu"),
-			Identity: HardwareDeviceIdentity{Vendor: vendor, DeviceClass: "gpu", ProductID: productID, Model: model},
-			Backend: "linux-sysfs",
+			ID:           linuxHardwareDeviceID(entry, vendorID, productID, "gpu"),
+			Identity:     HardwareDeviceIdentity{Vendor: vendor, DeviceClass: "gpu", ProductID: productID, Model: model},
+			Backend:      "linux-sysfs",
 			Capabilities: []HardwareCapabilityRef{{Name: "deviceDiscovery", Read: true, State: "available", Backend: "linux-sysfs"}},
 		}
 		if driver, err := filepath.EvalSymlinks(filepath.Join(entry, "driver")); err == nil {
 			device.Identity.Driver = filepath.Base(driver)
 		}
 		resolvedPCI, resolveErr := filepath.EvalSymlinks(entry)
-		if resolveErr == nil { pciPaths[filepath.Clean(resolvedPCI)] = len(devices) }
+		if resolveErr == nil {
+			pciPaths[filepath.Clean(resolvedPCI)] = len(devices)
+		}
 		pciPaths[filepath.Clean(entry)] = len(devices)
 		byKey[device.ID] = len(devices)
 		devices = append(devices, device)
@@ -68,15 +70,17 @@ func discoverLinuxHardwareDevices(root string) []HardwareDevice {
 			// controllers) are represented independently and never guessed
 			// to be a GPU.
 			controllerKey := filepath.Clean(hwmon)
-			if err == nil { controllerKey = filepath.Clean(resolvedDevice) }
+			if err == nil {
+				controllerKey = filepath.Clean(resolvedDevice)
+			}
 			deviceID := linuxHardwareDeviceID(controllerKey, "hwmon", name, "controller")
 			if index, exists := byKey[deviceID]; exists {
 				targetIndex = index
 			} else {
 				device := HardwareDevice{
-					ID: deviceID,
-					Identity: linuxHwmonIdentity(name),
-					Backend: "linux-hwmon",
+					ID:           deviceID,
+					Identity:     linuxHwmonIdentity(name),
+					Backend:      "linux-hwmon",
 					Capabilities: nil,
 				}
 				targetIndex = len(devices)
@@ -104,8 +108,6 @@ func discoverLinuxHardwareDevices(root string) []HardwareDevice {
 	}
 	return validated
 }
-
-
 func linuxHwmonIdentity(name string) HardwareDeviceIdentity {
 	normalized := strings.ToLower(strings.TrimSpace(name))
 	switch {
