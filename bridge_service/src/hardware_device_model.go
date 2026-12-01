@@ -213,19 +213,6 @@ func validHardwareChildID(id string) bool {
 	return true
 }
 
-func appendUniqueHardwareSensor(device *HardwareDevice, sensor HardwareSensor) {
-	if device == nil {
-		return
-	}
-	for i := range device.Sensors {
-		if device.Sensors[i].ID == sensor.ID {
-			device.Sensors[i] = sensor
-			return
-		}
-	}
-	device.Sensors = append(device.Sensors, sensor)
-}
-
 func appendUniqueHardwareCapability(device *HardwareDevice, capability HardwareCapabilityRef) {
 	for _, existing := range device.Capabilities {
 		if existing.Name == capability.Name && existing.Backend == capability.Backend {
