@@ -305,7 +305,9 @@ func collectMetrics() HardwareMetrics {
 	if infos, err := cpu.Info(); err == nil && len(infos) > 0 {
 		metrics.CPUCoreCount = int(infos[0].Cores)
 		metrics.CPUFrequencyMHz = infos[0].Mhz
-		if isFinitePositive(infos[0].Mhz) { metrics.CPUFrequencySource = "gopsutil-cpu-info" }
+		if isFinitePositive(infos[0].Mhz) {
+			metrics.CPUFrequencySource = "gopsutil-cpu-info"
+		}
 	}
 	if memory, err := mem.VirtualMemory(); err == nil {
 		metrics.MemoryUsage = memory.UsedPercent
