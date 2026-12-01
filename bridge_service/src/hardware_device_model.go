@@ -10,12 +10,12 @@ import (
 // HardwareDevice is a privacy-preserving description of one physical device.
 // Serial numbers, raw USB paths and filesystem paths must never enter this model.
 type HardwareDevice struct {
-	ID           string                 `json:"id"`
-	Identity     HardwareDeviceIdentity `json:"identity"`
-	Backend      string                 `json:"backend"`
+	ID           string                  `json:"id"`
+	Identity     HardwareDeviceIdentity  `json:"identity"`
+	Backend      string                  `json:"backend"`
 	Capabilities []HardwareCapabilityRef `json:"capabilities"`
-	Sensors      []HardwareSensor       `json:"sensors,omitempty"`
-	Actuators    []HardwareActuator     `json:"actuators,omitempty"`
+	Sensors      []HardwareSensor        `json:"sensors,omitempty"`
+	Actuators    []HardwareActuator      `json:"actuators,omitempty"`
 }
 
 type HardwareDeviceIdentity struct {
@@ -211,6 +211,19 @@ func validHardwareChildID(id string) bool {
 		}
 	}
 	return true
+}
+
+func appendUniqueHardwareSensor(device *HardwareDevice, sensor HardwareSensor) {
+	if device == nil {
+		return
+	}
+	for i := range device.Sensors {
+		if device.Sensors[i].ID == sensor.ID {
+			device.Sensors[i] = sensor
+			return
+		}
+	}
+	device.Sensors = append(device.Sensors, sensor)
 }
 
 func appendUniqueHardwareCapability(device *HardwareDevice, capability HardwareCapabilityRef) {

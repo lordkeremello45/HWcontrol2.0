@@ -121,8 +121,11 @@ jobs:
 
           Push-Location bridge_service
           go test -count=1 ./...
+          if ($LASTEXITCODE -ne 0) { throw "Go bridge tests failed with exit code $LASTEXITCODE" }
           go build -buildvcs=false -trimpath -ldflags='-s -w' -o ../bridge-service.exe ./src
+          if ($LASTEXITCODE -ne 0) { throw "Go bridge build failed with exit code $LASTEXITCODE" }
           go build -buildvcs=false -trimpath -ldflags='-s -w' -o ../security-guardian.exe ./security_guardian
+          if ($LASTEXITCODE -ne 0) { throw "Go security guardian build failed with exit code $LASTEXITCODE" }
           Pop-Location
 
           Push-Location gui_dashboard
