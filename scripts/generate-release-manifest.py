@@ -13,7 +13,7 @@ REPOSITORY = "lordkeremello45/HWcontrol2.0"
 PLATFORMS = {
     "windows": {
         "suffix": "-windows",
-        "patterns": [r"windows.*x64.*-setup\.exe$", r"windows.*x64.*\.msi$", r"windows.*x64.*\.zip$"],
+        "patterns": [r"windows.*x64.*-setup\.exe$", r"windows.*x64.*\.msi$", r"windows.*x64.*\.msix$", r"windows.*x64.*\.7z$", r"windows.*x64.*\.zip$"],
     },
     "macos": {
         "suffix": "-macos",
@@ -21,7 +21,7 @@ PLATFORMS = {
     },
     "linux": {
         "suffix": "-linux",
-        "patterns": [r"linux.*(x64|amd64).*\.deb$", r"linux.*(x64|amd64).*\.rpm$", r"linux.*(x64|amd64).*\.pkg\.tar\.zst$", r"linux.*(x64|amd64).*\.tar\.zst$", r"linux.*(x64|amd64).*\.tar\.gz$"],
+        "patterns": [r"linux.*(x64|amd64).*\.deb$", r"linux.*(x64|amd64).*\.rpm$", r"linux.*(x64|amd64).*\.pkg\.tar\.zst$", r"linux.*(x64|amd64).*\.tar\.zst$", r"linux.*(x64|amd64).*\.tar\.gz$", r"linux.*(x64|amd64).*\.zip$"],
     },
 }
 CHECKSUM_SUFFIXES = (".sha256", ".sha256sum", ".sha256.txt")
@@ -39,12 +39,12 @@ def published_at(release: dict[str, Any]) -> str:
     return str(release.get("published_at") or release.get("created_at") or "")
 
 
-def stable_platform_releases(releases: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def latest_platform_releases(releases: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     result: dict[str, dict[str, Any]] = {}
     for platform, cfg in PLATFORMS.items():
         candidates = [
             r for r in releases
-            if not r.get("draft") and not r.get("prerelease")
+            if not r.get("draft")
             and str(r.get("tag_name", "")).lower().endswith(cfg["suffix"])
             and any(
                 re.search(pattern, str(asset.get("name", "")), re.IGNORECASE)
@@ -110,7 +110,7 @@ def platform_checksum_url(release: dict[str, Any], platform: str) -> str | None:
 def release_manifest(release: dict[str, Any], platform: str) -> dict[str, Any]:
     assets = manifest_assets(release, platform)
     if not assets:
-        raise SystemExit(f"{platform}: stable release exists but has no recognized package assets")
+        raise SystemExit(f"{platform}: release exists but has no recognized package assets")
     all_assets = {str(a.get("name", "")).lower(): a for a in release.get("assets", [])}
 
     def url(name: str) -> str | None:
@@ -145,7 +145,7 @@ def main() -> None:
     releases = json.loads(args.input.read_text(encoding="utf-8"))
     if not isinstance(releases, list):
         raise SystemExit("GitHub release API response must be a JSON array")
-    latest = stable_platform_releases(releases)
+    latest = latest_platform_releases(releases)
     missing = [p for p in PLATFORMS if p not in latest]
     if missing:
         raise SystemExit(f"Missing stable platform release(s): {', '.join(missing)}")
