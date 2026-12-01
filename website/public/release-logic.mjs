@@ -63,9 +63,9 @@ export function isChecksumAsset(name) {
 
 export function isInstallableAsset(name, platform) {
   const value = String(name || "").toLowerCase();
-  if (platform === "windows") return /\.(exe|msi|msix|zip)$/.test(value);
+  if (platform === "windows") return /\.(exe|msi|msix|7z|zip)$/.test(value);
   if (platform === "macos") return /\.(pkg|dmg|zip)$/.test(value);
-  if (platform === "linux") return /\.(deb|tar\.gz|tar\.zst)$/.test(value);
+  if (platform === "linux") return /\.(deb|rpm|tar\.gz|tar\.zst|zip)$/.test(value);
   return false;
 }
 

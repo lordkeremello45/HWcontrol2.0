@@ -26,7 +26,6 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch != 'main' &&
-      !contains(github.event.workflow_run.head_branch, '-beta') &&
       !contains(github.event.workflow_run.head_branch, '-main-')
     runs-on: ubuntu-24.04
 
@@ -37,7 +36,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Fetch stable releases
+      - name: Fetch published releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -92,7 +91,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore(web): sync latest stable release metadata'
+          git commit -m 'chore(web): sync latest release metadata'
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
