@@ -255,4 +255,3 @@ func safeHardwareComponentID(value string) string {
 func discoverRuntimeHardwareDevices() []HardwareDevice {
 	return discoverLinuxHardwareDevices("/sys")
 }
-
