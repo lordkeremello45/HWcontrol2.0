@@ -1,6 +1,10 @@
 name: Sync release metadata to web app
 
 on:
+  release:
+    types:
+      - published
+      - edited
   workflow_run:
     workflows:
       - Publish platform release
@@ -10,6 +14,9 @@ on:
       - Publish macOS release
     types:
       - completed
+  schedule:
+    # Self-heal missed release events and stale website metadata.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,12 +29,15 @@ concurrency:
 
 jobs:
   sync:
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch != 'main' &&
-      !contains(github.event.workflow_run.head_branch, '-main-')
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch != 'main' &&
+        !contains(github.event.workflow_run.head_branch, '-main-')
+      )
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
       - name: Checkout main
@@ -35,6 +45,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: true
 
       - name: Fetch published releases
         env:
@@ -50,11 +61,11 @@ jobs:
           import sys
           from pathlib import Path
 
-          path = Path(sys.argv[1])
-          data = json.loads(path.read_text(encoding="utf-8"))
-          if not isinstance(data, list):
+          releases = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if not isinstance(releases, list):
               raise SystemExit("GitHub releases response is not a JSON array")
-          print(f"Fetched {len(data)} releases")
+          published = [r for r in releases if not r.get("draft")]
+          print(f"Fetched {len(published)} published releases (including prereleases)")
           PY
 
       - name: Refresh main before generating metadata
@@ -63,7 +74,7 @@ jobs:
           git fetch origin main
           git reset --hard origin/main
 
-      - name: Generate release manifest
+      - name: Generate and validate release manifest
         run: |
           set -euo pipefail
           python3 scripts/generate-release-manifest.py \
@@ -92,9 +103,34 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'chore(web): sync latest release metadata'
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+
+      - name: Push metadata with bounded race recovery
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main; then
+              if git push origin HEAD:main; then
+                echo "Release metadata pushed to main."
+                exit 0
+              fi
+            fi
+            echo "Push attempt $attempt failed; refreshing main before retry."
+            git rebase --abort || true
+            git reset --hard origin/main
+            python3 scripts/generate-release-manifest.py \
+              "$RUNNER_TEMP/releases.json" \
+              website/public/release.json
+            git add website/public/release.json
+            if git diff --cached --quiet; then
+              echo "Another run already published the same metadata."
+              exit 0
+            fi
+            git commit -m 'chore(web): sync latest release metadata'
+          done
+          echo "Unable to publish release metadata after 3 attempts." >&2
+          exit 1
 
       - name: Wait for main push to be visible
         if: steps.changes.outputs.changed == 'true'
