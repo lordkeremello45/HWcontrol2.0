@@ -130,8 +130,8 @@ func TestHardwareDeviceModelRejectsMismatchedSensorKindAndUnit(t *testing.T) {
 
 func TestHardwareDeviceModelRejectsOutOfRangeSensorValues(t *testing.T) {
 	cases := []struct {
-		kind string
-		unit string
+		kind  string
+		unit  string
 		value float64
 	}{
 		{kind: "temperature", unit: "celsius", value: 126},
@@ -164,8 +164,8 @@ func TestHardwareDeviceModelRejectsUsedMemoryAboveTotal(t *testing.T) {
 
 func TestHardwareDeviceModelRejectsInvalidFanActuatorUnitsAndBounds(t *testing.T) {
 	cases := []struct {
-		kind string
-		unit string
+		kind    string
+		unit    string
 		minimum float64
 		maximum float64
 	}{

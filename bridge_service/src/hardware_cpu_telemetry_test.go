@@ -1,8 +1,8 @@
 package main
 
 import (
-	"testing"
 	"strings"
+	"testing"
 	"time"
 )
 
@@ -56,14 +56,14 @@ func TestAttachCPUPlatformSensorsUsesStableOpaqueID(t *testing.T) {
 func TestAttachMotherboardIdentityEnrichesOnlyMotherboardControllers(t *testing.T) {
 	devices := []HardwareDevice{
 		{
-			ID: "0123456789abcdef",
+			ID:       "0123456789abcdef",
 			Identity: HardwareDeviceIdentity{Vendor: "Unknown", DeviceClass: "motherboard-controller", Model: "nct6775"},
-			Backend: "linux-hwmon",
+			Backend:  "linux-hwmon",
 		},
 		{
-			ID: "fedcba9876543210",
+			ID:       "fedcba9876543210",
 			Identity: HardwareDeviceIdentity{Vendor: "AMD", DeviceClass: "gpu", Model: "GPU"},
-			Backend: "linux-sysfs",
+			Backend:  "linux-sysfs",
 		},
 	}
 	got := attachMotherboardIdentity(devices, HardwareMetrics{

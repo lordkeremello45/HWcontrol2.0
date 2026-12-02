@@ -96,9 +96,15 @@ func normalizeGPUVendor(vendor string) string {
 	case "intel", "8086", "0x8086":
 		return "intel"
 	default:
-		if strings.Contains(normalized, "nvidia") { return "nvidia" }
-		if strings.Contains(normalized, "amd") || strings.Contains(normalized, "ati") { return "amd" }
-		if strings.Contains(normalized, "intel") { return "intel" }
+		if strings.Contains(normalized, "nvidia") {
+			return "nvidia"
+		}
+		if strings.Contains(normalized, "amd") || strings.Contains(normalized, "ati") {
+			return "amd"
+		}
+		if strings.Contains(normalized, "intel") {
+			return "intel"
+		}
 		return ""
 	}
 }

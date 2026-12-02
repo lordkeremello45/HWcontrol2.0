@@ -59,8 +59,8 @@ func TestAttachGPUPlatformSensorsIgnoresUnknownVendorAndMissingSource(t *testing
 func TestNormalizeGPUVendorAcceptsLibreHardwareMonitorNames(t *testing.T) {
 	cases := map[string]string{
 		"GpuNvidia": "nvidia",
-		"GpuAmd": "amd",
-		"GpuIntel": "intel",
+		"GpuAmd":    "amd",
+		"GpuIntel":  "intel",
 	}
 	for input, want := range cases {
 		if got := normalizeGPUVendor(input); got != want {
