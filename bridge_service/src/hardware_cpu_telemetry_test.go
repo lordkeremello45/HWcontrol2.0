@@ -140,28 +140,26 @@ func TestAttachCPUPlatformSensorsCreatesRecordForSubzeroTelemetryWithoutIdentity
 }
 
 func TestAttachCPUPlatformSensorsUpdatesExistingDeviceAndPreservesOthers(t *testing.T) {
-	cpuID := "0123456789abcdef"
-	otherID := "fedcba9876543210"
-	devices := []HardwareDevice{
-		{
-			ID: cpuID,
-			Identity: HardwareDeviceIdentity{
-				Vendor: "Intel", DeviceClass: "cpu", Model: "Example CPU",
-			},
-			Backend: "platform-metrics",
-		},
-		{
-			ID: otherID,
-			Identity: HardwareDeviceIdentity{
-				Vendor: "NVIDIA", DeviceClass: "gpu", Model: "Example GPU",
-			},
-			Backend: "test",
-		},
-	}
-	metrics := HardwareMetrics{
+	identityOnly := HardwareMetrics{
 		CPUManufacturer: "Intel", CPUModel: "Example CPU",
-		CPUUsage: 42, CPUUsageSource: "test-cpu",
 	}
+	cpuDevices := attachCPUPlatformSensors(nil, identityOnly, time.Now().UTC())
+	if len(cpuDevices) != 1 {
+		t.Fatalf("expected identity-only CPU device, got %d", len(cpuDevices))
+	}
+	cpuID := cpuDevices[0].ID
+	otherID := "fedcba9876543210"
+	devices := append(cpuDevices, HardwareDevice{
+		ID: otherID,
+		Identity: HardwareDeviceIdentity{
+			Vendor: "NVIDIA", DeviceClass: "gpu", Model: "Example GPU",
+		},
+		Backend: "test",
+	})
+	metrics := identityOnly
+	metrics.CPUUsage = 42
+	metrics.CPUUsageSource = "test-cpu"
+
 	got := attachCPUPlatformSensors(devices, metrics, time.Now().UTC())
 	if len(got) != 2 {
 		t.Fatalf("existing CPU enrichment changed device count: %d", len(got))
