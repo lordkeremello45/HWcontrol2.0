@@ -31,7 +31,8 @@ func attachCPUPlatformSensors(devices []HardwareDevice, metrics HardwareMetrics,
 	id := hex.EncodeToString(idHash[:8])
 	for i := range devices {
 		if devices[i].ID == id {
-			return appendCPUSensors(&devices[i], metrics, observedAt)
+			devices[i] = appendCPUSensors(&devices[i], metrics, observedAt)
+			return devices
 		}
 	}
 	device := HardwareDevice{
