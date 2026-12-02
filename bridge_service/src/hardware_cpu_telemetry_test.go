@@ -139,7 +139,6 @@ func TestAttachCPUPlatformSensorsCreatesRecordForSubzeroTelemetryWithoutIdentity
 	}
 }
 
-
 func TestAttachCPUPlatformSensorsUpdatesExistingDeviceAndPreservesOthers(t *testing.T) {
 	cpuID := "0123456789abcdef"
 	otherID := "fedcba9876543210"
