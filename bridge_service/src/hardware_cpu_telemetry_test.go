@@ -1,8 +1,8 @@
 package main
 
 import (
-	"testing"
 	"strings"
+	"testing"
 	"time"
 )
 
@@ -56,14 +56,14 @@ func TestAttachCPUPlatformSensorsUsesStableOpaqueID(t *testing.T) {
 func TestAttachMotherboardIdentityEnrichesOnlyMotherboardControllers(t *testing.T) {
 	devices := []HardwareDevice{
 		{
-			ID: "0123456789abcdef",
+			ID:       "0123456789abcdef",
 			Identity: HardwareDeviceIdentity{Vendor: "Unknown", DeviceClass: "motherboard-controller", Model: "nct6775"},
-			Backend: "linux-hwmon",
+			Backend:  "linux-hwmon",
 		},
 		{
-			ID: "fedcba9876543210",
+			ID:       "fedcba9876543210",
 			Identity: HardwareDeviceIdentity{Vendor: "AMD", DeviceClass: "gpu", Model: "GPU"},
-			Backend: "linux-sysfs",
+			Backend:  "linux-sysfs",
 		},
 	}
 	got := attachMotherboardIdentity(devices, HardwareMetrics{
@@ -136,5 +136,38 @@ func TestAttachCPUPlatformSensorsCreatesRecordForSubzeroTelemetryWithoutIdentity
 	}, time.Now())
 	if len(got) != 1 || len(got[0].Sensors) != 1 || got[0].Sensors[0].Value != -5 {
 		t.Fatalf("valid subzero CPU telemetry without identity was dropped: %+v", got)
+	}
+}
+
+func TestAttachCPUPlatformSensorsUpdatesExistingDeviceAndPreservesOthers(t *testing.T) {
+	identityOnly := HardwareMetrics{
+		CPUManufacturer: "Intel", CPUModel: "Example CPU",
+	}
+	cpuDevices := attachCPUPlatformSensors(nil, identityOnly, time.Now().UTC())
+	if len(cpuDevices) != 1 {
+		t.Fatalf("expected identity-only CPU device, got %d", len(cpuDevices))
+	}
+	cpuID := cpuDevices[0].ID
+	otherID := "fedcba9876543210"
+	devices := append(cpuDevices, HardwareDevice{
+		ID: otherID,
+		Identity: HardwareDeviceIdentity{
+			Vendor: "NVIDIA", DeviceClass: "gpu", Model: "Example GPU",
+		},
+		Backend: "test",
+	})
+	metrics := identityOnly
+	metrics.CPUUsage = 42
+	metrics.CPUUsageSource = "test-cpu"
+
+	got := attachCPUPlatformSensors(devices, metrics, time.Now().UTC())
+	if len(got) != 2 {
+		t.Fatalf("existing CPU enrichment changed device count: %d", len(got))
+	}
+	if got[0].ID != cpuID || len(got[0].Sensors) != 1 {
+		t.Fatalf("existing CPU device was not updated: %+v", got[0])
+	}
+	if got[1].ID != otherID || got[1].Identity.DeviceClass != "gpu" {
+		t.Fatalf("unrelated device was not preserved: %+v", got[1])
 	}
 }

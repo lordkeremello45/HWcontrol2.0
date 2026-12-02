@@ -31,7 +31,8 @@ func attachCPUPlatformSensors(devices []HardwareDevice, metrics HardwareMetrics,
 	id := hex.EncodeToString(idHash[:8])
 	for i := range devices {
 		if devices[i].ID == id {
-			return appendCPUSensors(&devices[i], metrics, observedAt)
+			devices[i] = appendCPUSensors(&devices[i], metrics, observedAt)
+			return devices
 		}
 	}
 	device := HardwareDevice{
@@ -97,7 +98,9 @@ func attachMotherboardIdentity(devices []HardwareDevice, metrics HardwareMetrics
 
 func attachMemoryPlatformSensors(devices []HardwareDevice, metrics HardwareMetrics, observedAt time.Time) []HardwareDevice {
 	if metrics.MemoryUsageSource == "" || observedAt.IsZero() {
-		if observedAt.IsZero() { observedAt = time.Now().UTC() }
+		if observedAt.IsZero() {
+			observedAt = time.Now().UTC()
+		}
 	}
 	if metrics.MemoryUsageSource == "" || metrics.MemoryTotalBytes == 0 ||
 		!isFiniteNonNegative(metrics.MemoryUsage) || metrics.MemoryUsage > 100 ||
@@ -106,12 +109,14 @@ func attachMemoryPlatformSensors(devices []HardwareDevice, metrics HardwareMetri
 	}
 	hash := sha256.Sum256([]byte("system-memory"))
 	device := HardwareDevice{
-		ID: hex.EncodeToString(hash[:8]),
+		ID:       hex.EncodeToString(hash[:8]),
 		Identity: HardwareDeviceIdentity{Vendor: "System", DeviceClass: "memory", Model: "System memory"},
-		Backend: "gopsutil-memory",
+		Backend:  "gopsutil-memory",
 	}
 	add := func(id, kind, unit string, value float64) {
-		if !isFiniteNonNegative(value) { return }
+		if !isFiniteNonNegative(value) {
+			return
+		}
 		appendUniqueHardwareSensor(&device, HardwareSensor{
 			ID: id, Kind: kind, Unit: unit, Value: value,
 			Source: metrics.MemoryUsageSource, ObservedAt: observedAt.UTC(), State: "available",
