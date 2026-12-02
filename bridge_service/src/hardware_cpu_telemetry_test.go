@@ -138,3 +138,39 @@ func TestAttachCPUPlatformSensorsCreatesRecordForSubzeroTelemetryWithoutIdentity
 		t.Fatalf("valid subzero CPU telemetry without identity was dropped: %+v", got)
 	}
 }
+
+
+func TestAttachCPUPlatformSensorsUpdatesExistingDeviceAndPreservesOthers(t *testing.T) {
+	cpuID := "0123456789abcdef"
+	otherID := "fedcba9876543210"
+	devices := []HardwareDevice{
+		{
+			ID: cpuID,
+			Identity: HardwareDeviceIdentity{
+				Vendor: "Intel", DeviceClass: "cpu", Model: "Example CPU",
+			},
+			Backend: "platform-metrics",
+		},
+		{
+			ID: otherID,
+			Identity: HardwareDeviceIdentity{
+				Vendor: "NVIDIA", DeviceClass: "gpu", Model: "Example GPU",
+			},
+			Backend: "test",
+		},
+	}
+	metrics := HardwareMetrics{
+		CPUManufacturer: "Intel", CPUModel: "Example CPU",
+		CPUUsage: 42, CPUUsageSource: "test-cpu",
+	}
+	got := attachCPUPlatformSensors(devices, metrics, time.Now().UTC())
+	if len(got) != 2 {
+		t.Fatalf("existing CPU enrichment changed device count: %d", len(got))
+	}
+	if got[0].ID != cpuID || len(got[0].Sensors) != 1 {
+		t.Fatalf("existing CPU device was not updated: %+v", got[0])
+	}
+	if got[1].ID != otherID || got[1].Identity.DeviceClass != "gpu" {
+		t.Fatalf("unrelated device was not preserved: %+v", got[1])
+	}
+}
