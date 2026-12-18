@@ -2715,6 +2715,9 @@ Attach this archive to a support issue only after reviewing it for personal info
                 });
                 widget.onLocaleChanged(_locale);
                 widget.onStyleChanged(nextStyle);
+                if (!_piperTtsEnabled || nextStyle != HWControlLocalizationStyleService.ultrakill) {
+                  unawaited(_piperTts.stop());
+                }
                 unawaited(_themeAudio.configure(
                   enabled: nextStyle == HWControlLocalizationStyleService.ultrakill && _themeAudioEnabled,
                   masterVolume: _themeAudioVolume,
@@ -2869,6 +2872,8 @@ Attach this archive to a support issue only after reviewing it for personal info
     } catch (_) {
       if (!mounted) return false;
       setState(() => _status = 'Bridge yanıt vermedi');
+      unawaited(_themeAudio.playEvent('action.failed'));
+      _announcePulsarEvent('action.failed');
       return false;
     } finally {
       if (mounted) setState(() => _isSending = false);
