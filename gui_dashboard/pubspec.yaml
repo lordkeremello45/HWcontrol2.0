@@ -32,4 +32,5 @@ flutter:
   assets:
     - assets/l10n/variants/tr_TR/literary.json
     - assets/l10n/variants/en_US/ultrakill.arb
+    - assets/l10n/variants/en_US/pirate.json
     - assets/scripts/ultrakill_shutdown.bat
