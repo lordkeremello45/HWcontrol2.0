@@ -10,8 +10,11 @@ class HWControlLocalizationStyleService {
   static const String standard = 'standard';
   static const String literary = 'literary';
   static const String ultrakill = 'ultrakill';
+  static const String pirate = 'pirate';
   static const String _ultrakillAsset =
       'assets/l10n/variants/en_US/ultrakill.arb';
+  static const String _pirateAsset =
+      'assets/l10n/variants/en_US/pirate.json';
   static const String _literaryAsset =
       'assets/l10n/variants/tr_TR/literary.json';
 
@@ -43,6 +46,12 @@ class HWControlLocalizationStyleService {
     required Map<String, String> translations,
   }) async {
     final normalizedLocale = localeCode.replaceAll('_', '-').toLowerCase();
+    if (style == pirate) {
+      if (normalizedLocale != 'en-us') {
+        return Map<String, String>.of(translations);
+      }
+      return _applyJsonOverlay(translations, _pirateAsset);
+    }
     if (style == ultrakill) {
       if (normalizedLocale != 'en-us') {
         return Map<String, String>.of(translations);
@@ -105,6 +114,35 @@ class HWControlLocalizationStyleService {
         if (canonical == null ||
             value is! String ||
             value.trim().isEmpty ||
+            _placeholders(value).difference(_placeholders(canonical)).isNotEmpty ||
+            _placeholders(canonical).difference(_placeholders(value)).isNotEmpty) {
+          continue;
+        }
+        result[entry.key] = value;
+      }
+      return result;
+    } catch (_) {
+      return Map<String, String>.of(translations);
+    }
+  }
+
+  static Future<Map<String, String>> _applyJsonOverlay(
+    Map<String, String> translations,
+    String asset,
+  ) async {
+    try {
+      final decoded = jsonDecode(await rootBundle.loadString(asset));
+      if (decoded is! Map<String, dynamic> || decoded['schemaVersion'] != 1 ||
+          decoded['locale'] != 'en-US' || decoded['messages'] is! Map<String, dynamic>) {
+        return Map<String, String>.of(translations);
+      }
+      final result = Map<String, String>.of(translations);
+      final messages = decoded['messages'] as Map<String, dynamic>;
+      for (final entry in messages.entries) {
+        final canonical = translations[entry.key];
+        final value = entry.value;
+        if (_protectedKeys.contains(entry.key) || canonical == null ||
+            value is! String || value.trim().isEmpty ||
             _placeholders(value).difference(_placeholders(canonical)).isNotEmpty ||
             _placeholders(canonical).difference(_placeholders(value)).isNotEmpty) {
           continue;
