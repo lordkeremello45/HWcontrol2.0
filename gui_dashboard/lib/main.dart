@@ -36,6 +36,8 @@ import 'welcome_screen.dart';
 import 'services/language_service.dart';
 import 'services/localization_style_service.dart';
 import 'services/audio/piper_tts_service.dart';
+import 'services/audio/theme_audio_service.dart';
+import 'services/theme/ultrakill_theme.dart';
 import 'services/shutdown_sequence_service.dart';
 import 'security/authenticity_guard.dart';
 
@@ -125,6 +127,7 @@ class _HWControlAppState extends State<HWControlApp> {
   final HWControlUserDataStore _userData = HWControlUserDataStore();
   Map<String, String> _welcomeTranslations = const <String, String>{};
   String _welcomeLocale = 'en-US';
+  String _activeStyle = HWControlLocalizationStyleService.standard;
 
   @override
   void initState() {
@@ -164,6 +167,7 @@ class _HWControlAppState extends State<HWControlApp> {
       if (!mounted) return;
       setState(() {
         _welcomeLocale = locale;
+        _activeStyle = style;
         _welcomeTranslations = translations;
         _setupWizardCompleted = setupCompleted;
       });
@@ -256,7 +260,7 @@ class _HWControlAppState extends State<HWControlApp> {
       ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: _buildTheme(_darkMode),
+      theme: _buildTheme(_darkMode, _activeStyle),
       home: blockedRelease
           ? const UnofficialBuildScreen()
           : _showWelcome
@@ -268,6 +272,7 @@ class _HWControlAppState extends State<HWControlApp> {
                     onContinue: _completeWelcome,
                     onSettings: _openDashboardFromWelcome,
                     translations: _welcomeTranslations,
+                    ultrakillMode: _activeStyle == HWControlLocalizationStyleService.ultrakill,
                   ),
                 )
               : _showSetupWizard
@@ -287,11 +292,15 @@ class _HWControlAppState extends State<HWControlApp> {
                   onThemeChanged: _setDarkMode,
                   onAnimationsChanged: _setAnimationsEnabled,
                   onLocaleChanged: (locale) => setState(() => _welcomeLocale = locale),
+                  onStyleChanged: (style) => setState(() => _activeStyle = style),
                 ),
     );
   }
 
-  ThemeData _buildTheme(bool darkMode) {
+  ThemeData _buildTheme(bool darkMode, String style) {
+    if (style == HWControlLocalizationStyleService.ultrakill) {
+      return HWControlUltrakillTheme.build();
+    }
     final colors = darkMode
         ? const ColorScheme.dark(primary: Color(0xFF64D8CB), secondary: Color(0xFFFFB454), surface: Color(0xFF121920))
         : const ColorScheme.light(primary: Color(0xFF087F78), secondary: Color(0xFFB56800), surface: Color(0xFFFFFFFF));
@@ -305,13 +314,14 @@ class _HWControlAppState extends State<HWControlApp> {
 }
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, required this.darkMode, required this.animationsEnabled, required this.onThemeChanged, required this.onAnimationsChanged, required this.onLocaleChanged});
+  const DashboardScreen({super.key, required this.darkMode, required this.animationsEnabled, required this.onThemeChanged, required this.onAnimationsChanged, required this.onLocaleChanged, required this.onStyleChanged});
 
   final bool darkMode;
   final bool animationsEnabled;
   final ValueChanged<bool> onThemeChanged;
   final ValueChanged<bool> onAnimationsChanged;
   final ValueChanged<String> onLocaleChanged;
+  final ValueChanged<String> onStyleChanged;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -356,6 +366,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _piperExecutablePath = '';
   String _piperModelPath = '';
   final PiperTtsService _piperTts = PiperTtsService();
+  final HWControlThemeAudioService _themeAudio = HWControlThemeAudioService();
+  bool _themeAudioEnabled = true;
+  double _themeAudioVolume = 0.75;
   bool _polling = false;
   double _cpuUsage = 0;
   int _cpuCoreCount = 0;
@@ -699,6 +712,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await _loadLanguage();
       await _loadProfiles();
       await _loadSettings();
+      if (_languageStyle == HWControlLocalizationStyleService.ultrakill && _themeAudioEnabled) {
+        unawaited(_themeAudio.playEvent('app.startup', bypassCooldown: true));
+      }
       await _loadFanCurve();
       await _loadTelemetryHistory();
       await _loadBridgeKey();
@@ -802,6 +818,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final piperEnabled = settings['piperTtsEnabled'];
       final piperExecutable = settings['piperExecutablePath'];
       final piperModel = settings['piperModelPath'];
+      final themeAudioEnabled = settings['themeAudioEnabled'];
+      final themeAudioVolume = settings['themeAudioVolume'];
       final rawRules = settings['automationRules'];
       final rawGameProfiles = settings['gameProfiles'];
       final gameProfiles = <String, String>{};
@@ -824,6 +842,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (piperEnabled is bool) _piperTtsEnabled = piperEnabled;
         if (piperExecutable is String) _piperExecutablePath = piperExecutable;
         if (piperModel is String) _piperModelPath = piperModel;
+        if (themeAudioEnabled is bool) _themeAudioEnabled = themeAudioEnabled;
+        if (themeAudioVolume is num) _themeAudioVolume = themeAudioVolume.toDouble().clamp(0.0, 1.0);
         _gameProfiles = gameProfiles;
         _automationRules = rules.isEmpty
             ? const <HardwareAutomationRule>[
@@ -832,6 +852,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ]
             : rules;
       });
+      unawaited(_themeAudio.configure(
+        enabled: _languageStyle == HWControlLocalizationStyleService.ultrakill && _themeAudioEnabled,
+        masterVolume: _themeAudioVolume,
+      ));
     } catch (_) {
       _addEvent('Ayar dosyası okunamadı');
     }
@@ -848,6 +872,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'piperTtsEnabled': _piperTtsEnabled,
         'piperExecutablePath': _piperExecutablePath,
         'piperModelPath': _piperModelPath,
+        'themeAudioEnabled': _themeAudioEnabled,
+        'themeAudioVolume': _themeAudioVolume,
         'gameProfiles': _gameProfiles,
         'automationRules': _automationRules.map((rule) => rule.toJson()).toList(growable: false),
       });
@@ -2325,6 +2351,7 @@ Attach this archive to a support issue only after reviewing it for personal info
   }
 
   Future<void> _openSettingsMenu() async {
+    unawaited(_themeAudio.playEvent('menu.open'));
     var notificationsEnabled = _notificationsEnabled;
     var temperatureLimit = _temperatureLimit;
     var selectedLocale = _languagePreference;
@@ -2334,6 +2361,8 @@ Attach this archive to a support issue only after reviewing it for personal info
             ? HWControlLocalizationStyleService.standard
             : _languageStyle;
     var piperEnabled = _piperTtsEnabled;
+    var themeAudioEnabled = _themeAudioEnabled;
+    var themeAudioVolume = _themeAudioVolume;
     var piperStatus = '';
     final piperExecutableController = TextEditingController(text: _piperExecutablePath);
     final piperModelController = TextEditingController(text: _piperModelPath);
@@ -2386,6 +2415,32 @@ Attach this archive to a support issue only after reviewing it for personal info
                       ],
                     ),
                   ),
+                  if (selectedLocale == HWControlLocalizationStyleService.ultrakill) ...[
+                    const Divider(height: 22),
+                    const Text('AUDIO CONFIGURATION', style: TextStyle(fontWeight: FontWeight.w700)),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('ULTRAKILL theme sounds'),
+                      subtitle: const Text('Original local interface effects; hardware controls remain unaffected.'),
+                      value: themeAudioEnabled,
+                      onChanged: (value) => setDialogState(() => themeAudioEnabled = value),
+                    ),
+                    Row(
+                      children: [
+                        const Expanded(child: Text('MASTER VOLUME')),
+                        Text('%${(themeAudioVolume * 100).round()}'),
+                      ],
+                    ),
+                    Slider(
+                      value: themeAudioVolume,
+                      min: 0,
+                      max: 1,
+                      divisions: 20,
+                      onChanged: themeAudioEnabled
+                          ? (value) => setDialogState(() => themeAudioVolume = value)
+                          : null,
+                    ),
+                  ],
                   if (selectedLocale == HWControlLanguageService.systemDefault
                       ? HWControlLanguageService.systemLocaleCode.toLowerCase().startsWith('tr')
                       : selectedLocale.toLowerCase().startsWith('tr')) ...[
@@ -2619,10 +2674,20 @@ Attach this archive to a support issue only after reviewing it for personal info
                   _piperTtsEnabled = piperEnabled;
                   _piperExecutablePath = piperExecutableController.text.trim();
                   _piperModelPath = piperModelController.text.trim();
+                  _themeAudioEnabled = themeAudioEnabled;
+                  _themeAudioVolume = themeAudioVolume.clamp(0.0, 1.0);
                   _locale = nextLocale;
                   _translations = nextTranslations;
                 });
                 widget.onLocaleChanged(_locale);
+                widget.onStyleChanged(nextStyle);
+                unawaited(_themeAudio.configure(
+                  enabled: nextStyle == HWControlLocalizationStyleService.ultrakill && _themeAudioEnabled,
+                  masterVolume: _themeAudioVolume,
+                ));
+                if (nextStyle == HWControlLocalizationStyleService.ultrakill && _themeAudioEnabled) {
+                  unawaited(_themeAudio.playEvent('menu.select', bypassCooldown: true));
+                }
                 unawaited(_saveSettings());
                 dialogNavigator.pop();
               },
@@ -2658,6 +2723,7 @@ Attach this archive to a support issue only after reviewing it for personal info
           _isConnected = false;
           _status = 'Bridge bağlantısı kesildi';
         });
+        unawaited(_themeAudio.playEvent('bridge.disconnected'));
       });
       if (!mounted || generation != _connectionGeneration) return;
       setState(() {
@@ -2665,6 +2731,7 @@ Attach this archive to a support issue only after reviewing it for personal info
         _status = 'Bridge aktif';
       });
       _addEvent('Bridge bağlantısı kuruldu');
+      unawaited(_themeAudio.playEvent('bridge.connected'));
     } catch (_) {
       if (!mounted || generation != _connectionGeneration) return;
       setState(() {
@@ -2759,6 +2826,9 @@ Attach this archive to a support issue only after reviewing it for personal info
               : (responseData['message']?.toString() ?? 'OS power mode unsupported');
         }
       });
+      unawaited(_themeAudio.playEvent(
+        responseStatus == 'SUCCESS' ? 'action.success' : 'action.failed',
+      ));
       return responseStatus == 'SUCCESS';
     } catch (_) {
       if (!mounted) return false;
@@ -2905,6 +2975,7 @@ Attach this archive to a support issue only after reviewing it for personal info
     _aiResponses?.cancel();
     _aiProcess?.kill();
     unawaited(_piperTts.dispose());
+    unawaited(_themeAudio.dispose());
     super.dispose();
   }
 
