@@ -140,12 +140,15 @@ class _HWControlAppState extends State<HWControlApp> {
       final setupCompleted = settings['setupWizardCompleted'] == true;
       final isUltrakill =
           savedLocale == HWControlLocalizationStyleService.ultrakill;
+      final isPirate = savedLocale == HWControlLocalizationStyleService.pirate;
       final style = isUltrakill
           ? HWControlLocalizationStyleService.ultrakill
+          : isPirate
+              ? HWControlLocalizationStyleService.pirate
           : settings['languageStyle'] == HWControlLocalizationStyleService.literary
               ? HWControlLocalizationStyleService.literary
               : HWControlLocalizationStyleService.standard;
-      final locale = isUltrakill
+      final locale = isUltrakill || isPirate
           ? 'en-US'
           : HWControlLanguageService.resolveLocale(
               savedLocale: savedLocale,
@@ -758,12 +761,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _languagePreference = savedLocale ?? HWControlLanguageService.systemDefault;
       final isUltrakill =
           savedLocale == HWControlLocalizationStyleService.ultrakill;
+      final isPirate = savedLocale == HWControlLocalizationStyleService.pirate;
       _languageStyle = isUltrakill
           ? HWControlLocalizationStyleService.ultrakill
+          : isPirate
+              ? HWControlLocalizationStyleService.pirate
           : settings['languageStyle'] == HWControlLocalizationStyleService.literary
               ? HWControlLocalizationStyleService.literary
               : HWControlLocalizationStyleService.standard;
-      _locale = isUltrakill
+      _locale = isUltrakill || isPirate
           ? 'en-US'
           : HWControlLanguageService.resolveLocale(
               savedLocale: savedLocale,
@@ -2323,7 +2329,8 @@ Attach this archive to a support issue only after reviewing it for personal info
     var temperatureLimit = _temperatureLimit;
     var selectedLocale = _languagePreference;
     var selectedLanguageStyle =
-        _languageStyle == HWControlLocalizationStyleService.ultrakill
+        _languageStyle == HWControlLocalizationStyleService.ultrakill ||
+                _languageStyle == HWControlLocalizationStyleService.pirate
             ? HWControlLocalizationStyleService.standard
             : _languageStyle;
     var piperEnabled = _piperTtsEnabled;
@@ -2364,6 +2371,12 @@ Attach this archive to a support issue only after reviewing it for personal info
                             title: Text(locale['name'] ?? locale['code'] ?? ''),
                             value: locale['code'] ?? '',
                           ),
+                        const RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('PIRATE'),
+                          subtitle: Text('English-based • Pirate style'),
+                          value: HWControlLocalizationStyleService.pirate,
+                        ),
                         const RadioListTile<String>(
                           contentPadding: EdgeInsets.zero,
                           title: Text('ULTRAKILL'),
@@ -2576,7 +2589,9 @@ Attach this archive to a support issue only after reviewing it for personal info
                 final dialogNavigator = Navigator.of(context);
                 final isUltrakill =
                     selectedLocale == HWControlLocalizationStyleService.ultrakill;
-                final nextLocale = isUltrakill
+                final isPirate =
+                    selectedLocale == HWControlLocalizationStyleService.pirate;
+                final nextLocale = isUltrakill || isPirate
                     ? 'en-US'
                     : HWControlLanguageService.resolveLocale(
                         savedLocale: selectedLocale,
@@ -2584,7 +2599,9 @@ Attach this archive to a support issue only after reviewing it for personal info
                       );
                 final nextStyle = isUltrakill
                     ? HWControlLocalizationStyleService.ultrakill
-                    : selectedLanguageStyle;
+                    : isPirate
+                        ? HWControlLocalizationStyleService.pirate
+                        : selectedLanguageStyle;
                 final baseTranslations =
                     lookupAppLocalizations(localeFromTag(nextLocale)).toStringMap();
                 final nextTranslations =
