@@ -92,9 +92,17 @@ Future<void> main() async {
   };
 
   if (Platform.isWindows) {
-    await windowManager.ensureInitialized();
-    windowManager.addListener(_windowLifecycle);
-    await windowManager.setPreventClose(true);
+    try {
+      await windowManager.ensureInitialized();
+      windowManager.addListener(_windowLifecycle);
+      await windowManager.setPreventClose(true);
+    } catch (_) {
+      // Window-close interception is optional; never block the dashboard startup.
+      windowManager.removeListener(_windowLifecycle);
+      try {
+        await windowManager.setPreventClose(false);
+      } catch (_) {}
+    }
   }
 
   runApp(const HWControlApp());
