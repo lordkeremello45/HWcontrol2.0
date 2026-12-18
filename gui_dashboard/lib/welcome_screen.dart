@@ -12,11 +12,13 @@ class HWControlWelcomeScreen extends StatefulWidget {
     required this.onContinue,
     required this.onSettings,
     this.translations = const <String, String>{},
+    this.ultrakillMode = false,
   });
 
   final ValueChanged<bool> onContinue;
   final VoidCallback onSettings;
   final Map<String, String> translations;
+  final bool ultrakillMode;
 
   @override
   State<HWControlWelcomeScreen> createState() => _HWControlWelcomeScreenState();
@@ -208,7 +210,11 @@ class _HWControlWelcomeScreenState extends State<HWControlWelcomeScreen> {
   }
 
   Widget _buildLogo() {
-    return const PulsarMark(size: 96, animate: true);
+    return PulsarMark(
+      size: 96,
+      animate: true,
+      ultrakillMode: widget.ultrakillMode,
+    );
   }
 
   Widget _buildSystemPreview() {
