@@ -37,6 +37,7 @@ import 'services/language_service.dart';
 import 'services/localization_style_service.dart';
 import 'services/audio/piper_tts_service.dart';
 import 'services/audio/theme_audio_service.dart';
+import 'services/pulsar/pulsar_persona.dart';
 import 'services/theme/ultrakill_theme.dart';
 import 'services/shutdown_sequence_service.dart';
 import 'security/authenticity_guard.dart';
@@ -714,6 +715,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await _loadSettings();
       if (_languageStyle == HWControlLocalizationStyleService.ultrakill && _themeAudioEnabled) {
         unawaited(_themeAudio.playEvent('app.startup', bypassCooldown: true));
+        _announcePulsarEvent('app.startup');
       }
       await _loadFanCurve();
       await _loadTelemetryHistory();
@@ -1626,6 +1628,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
+  void _announcePulsarEvent(String eventId) {
+    if (_languageStyle != HWControlLocalizationStyleService.ultrakill ||
+        !_piperTtsEnabled ||
+        _piperExecutablePath.trim().isEmpty ||
+        _piperModelPath.trim().isEmpty) {
+      return;
+    }
+    final message = HWControlPulsarPersona.messageFor(eventId);
+    if (message == null) return;
+    unawaited(() async {
+      try {
+        // Let the short UI effect finish before local speech begins.
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+        if (!mounted ||
+            _languageStyle != HWControlLocalizationStyleService.ultrakill ||
+            !_piperTtsEnabled) {
+          return;
+        }
+        await _piperTts.speak(
+          text: message,
+          executablePath: _piperExecutablePath,
+          modelPath: _piperModelPath,
+        );
+      } catch (_) {
+        // Pulsar narration is optional and must not affect system operations.
+      }
+    }());
+  }
+
   Future<void> _openHealthCenter() async {
     final health = await _requestBridgeData('Get Health');
     final status = await _requestBridgeData('Get Status');
@@ -2476,7 +2507,9 @@ Attach this archive to a support issue only after reviewing it for personal info
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(_tr('offlineSpeech')),
-                    subtitle: Text(_tr('piperOfflineDescription')),
+                    subtitle: Text(selectedLocale == HWControlLocalizationStyleService.ultrakill
+                        ? 'Allow Pulsar to announce important system events using a local Piper voice.'
+                        : _tr('piperOfflineDescription')),
                     value: piperEnabled,
                     onChanged: (value) => setDialogState(() => piperEnabled = value),
                   ),
@@ -2724,6 +2757,7 @@ Attach this archive to a support issue only after reviewing it for personal info
           _status = 'Bridge bağlantısı kesildi';
         });
         unawaited(_themeAudio.playEvent('bridge.disconnected'));
+        _announcePulsarEvent('bridge.disconnected');
       });
       if (!mounted || generation != _connectionGeneration) return;
       setState(() {
@@ -2732,6 +2766,7 @@ Attach this archive to a support issue only after reviewing it for personal info
       });
       _addEvent('Bridge bağlantısı kuruldu');
       unawaited(_themeAudio.playEvent('bridge.connected'));
+      _announcePulsarEvent('bridge.connected');
     } catch (_) {
       if (!mounted || generation != _connectionGeneration) return;
       setState(() {
@@ -2826,9 +2861,9 @@ Attach this archive to a support issue only after reviewing it for personal info
               : (responseData['message']?.toString() ?? 'OS power mode unsupported');
         }
       });
-      unawaited(_themeAudio.playEvent(
-        responseStatus == 'SUCCESS' ? 'action.success' : 'action.failed',
-      ));
+      final actionEvent = responseStatus == 'SUCCESS' ? 'action.success' : 'action.failed';
+      unawaited(_themeAudio.playEvent(actionEvent));
+      _announcePulsarEvent(actionEvent);
       return responseStatus == 'SUCCESS';
     } catch (_) {
       if (!mounted) return false;
