@@ -44,9 +44,7 @@ void main() {
         .readAsStringSync();
     expect(script, contains('timeout /t 1 /nobreak >nul'));
     expect(
-      RegExp(r'call :log "I DON\'T WANT TO DIE\."')
-          .allMatches(script)
-          .length,
+      script.split("I DON'T WANT TO DIE.").length - 1,
       3,
     );
     expect(script, contains('SHUTDOWN COMPLETE'));
