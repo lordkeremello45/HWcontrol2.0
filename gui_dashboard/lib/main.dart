@@ -33,6 +33,7 @@ import 'game_profile.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/app_localizations_map.dart';
 import 'welcome_screen.dart';
+import 'pulsar_mark.dart';
 import 'services/language_service.dart';
 import 'services/localization_style_service.dart';
 import 'services/audio/piper_tts_service.dart';
@@ -3029,21 +3030,27 @@ Attach this archive to a support issue only after reviewing it for personal info
       child: AnimatedTheme(
         data: Theme.of(context).copyWith(
           colorScheme: Theme.of(context).colorScheme.copyWith(
-            primary: _performanceModeEnabled
-                ? const Color(0xFFFF334F)
-                : const Color(0xFF4F8CFF),
-            secondary: _performanceModeEnabled
-                ? const Color(0xFFFF7954)
-                : const Color(0xFF75B7FF),
+            primary: _languageStyle == HWControlLocalizationStyleService.ultrakill
+                ? Colors.white
+                : _performanceModeEnabled
+                    ? const Color(0xFFFF334F)
+                    : const Color(0xFF4F8CFF),
+            secondary: _languageStyle == HWControlLocalizationStyleService.ultrakill
+                ? Colors.white
+                : _performanceModeEnabled
+                    ? const Color(0xFFFF7954)
+                    : const Color(0xFF75B7FF),
           ),
         ),
         duration: widget.animationsEnabled
             ? const Duration(milliseconds: 900)
             : Duration.zero,
         child: Scaffold(
-          backgroundColor: _performanceModeEnabled
-              ? const Color(0xFF130B10)
-              : null,
+          backgroundColor: _languageStyle == HWControlLocalizationStyleService.ultrakill
+              ? HWControlUltrakillTheme.background
+              : _performanceModeEnabled
+                  ? const Color(0xFF130B10)
+                  : null,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -3057,6 +3064,10 @@ Attach this archive to a support issue only after reviewing it for personal info
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHeader(),
+                      if (_languageStyle == HWControlLocalizationStyleService.ultrakill) ...[
+                        const SizedBox(height: 14),
+                        _buildPulsarOperatorPanel(),
+                      ],
                       const SizedBox(height: 14),
                       _buildPerformanceModeActions(),
                       if (_performanceLabOpen) ...[
@@ -3119,10 +3130,79 @@ Attach this archive to a support issue only after reviewing it for personal info
     );
   }
 
+  Widget _buildPulsarOperatorPanel() {
+    final linkStatus = _isConnected
+        ? 'LOCAL BRIDGE LINK ESTABLISHED'
+        : _connecting
+            ? 'ESTABLISHING LOCAL BRIDGE LINK'
+            : 'LOCAL BRIDGE LINK UNAVAILABLE';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: HWControlUltrakillTheme.surface,
+        border: Border.all(color: HWControlUltrakillTheme.border),
+      ),
+      child: Row(
+        children: [
+          PulsarMark(
+            size: 42,
+            animate: widget.animationsEnabled,
+            ultrakillMode: true,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'PULSAR // SYSTEM OPERATOR',
+                  style: TextStyle(
+                    color: HWControlUltrakillTheme.primaryText,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  linkStatus,
+                  style: const TextStyle(
+                    color: HWControlUltrakillTheme.secondaryText,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  _status,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: HWControlUltrakillTheme.secondaryText,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            _isConnected ? Icons.link : Icons.link_off,
+            color: _isConnected
+                ? HWControlUltrakillTheme.success
+                : HWControlUltrakillTheme.warning,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPerformanceModeActions() {
-    final activeColor = _performanceModeEnabled
-        ? const Color(0xFFFF334F)
-        : const Color(0xFF4F8CFF);
+    final isUltrakill = _languageStyle == HWControlLocalizationStyleService.ultrakill;
+    final activeColor = isUltrakill
+        ? Colors.white
+        : _performanceModeEnabled
+            ? const Color(0xFFFF334F)
+            : const Color(0xFF4F8CFF);
     return Wrap(
       spacing: 10,
       runSpacing: 10,
@@ -3136,7 +3216,7 @@ Attach this archive to a support issue only after reviewing it for personal info
               : 'Enable Performance Mode'),
           style: FilledButton.styleFrom(
             backgroundColor: activeColor,
-            foregroundColor: Colors.white,
+            foregroundColor: isUltrakill ? Colors.black : Colors.white,
           ),
         ),
         if (_performanceModeEnabled)
@@ -4843,8 +4923,14 @@ class _Panel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Theme.of(context).colorScheme.onSurface.withAlpha(18)),
+        borderRadius: Theme.of(context).colorScheme.primary == Colors.white
+            ? BorderRadius.zero
+            : BorderRadius.circular(14),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary == Colors.white
+              ? Theme.of(context).colorScheme.outline
+              : Theme.of(context).colorScheme.onSurface.withAlpha(18),
+        ),
       ),
       child: child,
     );
