@@ -149,5 +149,6 @@ class _PulsarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PulsarPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PulsarPainter oldDelegate) =>
+      monochrome != oldDelegate.monochrome;
 }
