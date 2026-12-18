@@ -9,6 +9,9 @@ class HWControlLocalizationStyleService {
 
   static const String standard = 'standard';
   static const String literary = 'literary';
+  static const String ultrakill = 'ultrakill';
+  static const String _ultrakillAsset =
+      'assets/l10n/variants/en_US/ultrakill.arb';
   static const String _literaryAsset =
       'assets/l10n/variants/tr_TR/literary.json';
 
@@ -40,6 +43,12 @@ class HWControlLocalizationStyleService {
     required Map<String, String> translations,
   }) async {
     final normalizedLocale = localeCode.replaceAll('_', '-').toLowerCase();
+    if (style == ultrakill) {
+      if (normalizedLocale != 'en-us') {
+        return Map<String, String>.of(translations);
+      }
+      return _applyUltrakillOverlay(translations);
+    }
     if (style != literary ||
         !(normalizedLocale == 'tr' || normalizedLocale.startsWith('tr-'))) {
       return Map<String, String>.of(translations);
@@ -74,6 +83,36 @@ class HWControlLocalizationStyleService {
       return result;
     } catch (_) {
       // Missing or malformed optional style data must never block startup.
+      return Map<String, String>.of(translations);
+    }
+  }
+
+  static Future<Map<String, String>> _applyUltrakillOverlay(
+    Map<String, String> translations,
+  ) async {
+    try {
+      final decoded = jsonDecode(await rootBundle.loadString(_ultrakillAsset));
+      if (decoded is! Map<String, dynamic> || decoded['@@locale'] != 'en_US') {
+        return Map<String, String>.of(translations);
+      }
+      final result = Map<String, String>.of(translations);
+      for (final entry in decoded.entries) {
+        if (entry.key.startsWith('@') || _protectedKeys.contains(entry.key)) {
+          continue;
+        }
+        final canonical = translations[entry.key];
+        final value = entry.value;
+        if (canonical == null ||
+            value is! String ||
+            value.trim().isEmpty ||
+            _placeholders(value).difference(_placeholders(canonical)).isNotEmpty ||
+            _placeholders(canonical).difference(_placeholders(value)).isNotEmpty) {
+          continue;
+        }
+        result[entry.key] = value;
+      }
+      return result;
+    } catch (_) {
       return Map<String, String>.of(translations);
     }
   }
