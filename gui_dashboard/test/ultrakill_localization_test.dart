@@ -39,6 +39,38 @@ void main() {
     expect(translated['securityBlockedTitle'], canonical['securityBlockedTitle']);
   });
 
+
+  test('Pirate overlay only replaces known English keys and preserves placeholders', () async {
+    final catalog = jsonDecode(
+      File('assets/l10n/variants/en_US/pirate.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    expect(catalog['schemaVersion'], 1);
+    expect(catalog['locale'], 'en-US');
+    expect(catalog['style'], 'pirate');
+
+    final messages = catalog['messages'] as Map<String, dynamic>;
+    final canonical =
+        lookupAppLocalizations(const Locale('en', 'US')).toStringMap();
+    for (final entry in messages.entries) {
+      expect(canonical.containsKey(entry.key), isTrue,
+          reason: 'Unknown Pirate key: ${entry.key}');
+      expect(entry.value, isA<String>());
+      expect(
+        HWControlLocalizationStyleService.placeholders(entry.value as String),
+        HWControlLocalizationStyleService.placeholders(canonical[entry.key]!),
+        reason: 'Placeholder mismatch for ${entry.key}',
+      );
+    }
+
+    final translated = await HWControlLocalizationStyleService.applyStyle(
+      localeCode: 'en-US',
+      style: HWControlLocalizationStyleService.pirate,
+      translations: canonical,
+    );
+    expect(translated['dashboard'], "Captain's Deck");
+    expect(translated['securityBlockedTitle'], canonical['securityBlockedTitle']);
+  });
+
   test('Windows shutdown terminal has one-second steps and three final lines', () {
     final script = File('assets/scripts/ultrakill_shutdown.bat')
         .readAsStringSync();
