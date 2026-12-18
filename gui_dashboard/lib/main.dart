@@ -15,6 +15,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:window_manager/window_manager.dart';
 
 import 'diagnostics.dart';
 import 'setup_wizard.dart';
@@ -35,9 +36,37 @@ import 'welcome_screen.dart';
 import 'services/language_service.dart';
 import 'services/localization_style_service.dart';
 import 'services/audio/piper_tts_service.dart';
+import 'services/shutdown_sequence_service.dart';
 import 'security/authenticity_guard.dart';
 
-void main() {
+class _HWControlWindowLifecycle extends WindowListener {
+  bool _closing = false;
+
+  @override
+  void onWindowClose() {
+    if (_closing) return;
+    _closing = true;
+    unawaited(_closeWindow());
+  }
+
+  Future<void> _closeWindow() async {
+    try {
+      final settings = await HWControlUserDataStore().readSettings();
+      if (settings['language'] == HWControlLocalizationStyleService.ultrakill) {
+        await HWControlShutdownSequenceService.launchWindowsSequence();
+      }
+    } catch (_) {
+      // A preference or terminal-launch failure must never block application exit.
+    }
+    await windowManager.destroy();
+  }
+}
+
+final _HWControlWindowLifecycle _windowLifecycle =
+    _HWControlWindowLifecycle();
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   final diagnostics = HWControlDiagnostics.instance;
 
   FlutterError.onError = (details) {
@@ -61,6 +90,12 @@ void main() {
     );
     return false;
   };
+
+  if (Platform.isWindows) {
+    await windowManager.ensureInitialized();
+    windowManager.addListener(_windowLifecycle);
+    await windowManager.setPreventClose(true);
+  }
 
   runApp(const HWControlApp());
 }
@@ -95,13 +130,19 @@ class _HWControlAppState extends State<HWControlApp> {
       final settings = await _userData.readSettings();
       final savedLocale = settings['language'] as String?;
       final setupCompleted = settings['setupWizardCompleted'] == true;
-      final style = settings['languageStyle'] == HWControlLocalizationStyleService.literary
-          ? HWControlLocalizationStyleService.literary
-          : HWControlLocalizationStyleService.standard;
-      final locale = HWControlLanguageService.resolveLocale(
-        savedLocale: savedLocale,
-        supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
-      );
+      final isUltrakill =
+          savedLocale == HWControlLocalizationStyleService.ultrakill;
+      final style = isUltrakill
+          ? HWControlLocalizationStyleService.ultrakill
+          : settings['languageStyle'] == HWControlLocalizationStyleService.literary
+              ? HWControlLocalizationStyleService.literary
+              : HWControlLocalizationStyleService.standard;
+      final locale = isUltrakill
+          ? 'en-US'
+          : HWControlLanguageService.resolveLocale(
+              savedLocale: savedLocale,
+              supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
+            );
       final baseTranslations =
           lookupAppLocalizations(localeFromTag(locale)).toStringMap();
       final translations = await HWControlLocalizationStyleService.applyStyle(
@@ -707,13 +748,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final settings = await _userData.readSettings();
       final savedLocale = settings['language'] as String?;
       _languagePreference = savedLocale ?? HWControlLanguageService.systemDefault;
-      _languageStyle = settings['languageStyle'] == HWControlLocalizationStyleService.literary
-          ? HWControlLocalizationStyleService.literary
-          : HWControlLocalizationStyleService.standard;
-      _locale = HWControlLanguageService.resolveLocale(
-        savedLocale: savedLocale,
-        supportedCodes: locales.map(localeTag),
-      );
+      final isUltrakill =
+          savedLocale == HWControlLocalizationStyleService.ultrakill;
+      _languageStyle = isUltrakill
+          ? HWControlLocalizationStyleService.ultrakill
+          : settings['languageStyle'] == HWControlLocalizationStyleService.literary
+              ? HWControlLocalizationStyleService.literary
+              : HWControlLocalizationStyleService.standard;
+      _locale = isUltrakill
+          ? 'en-US'
+          : HWControlLanguageService.resolveLocale(
+              savedLocale: savedLocale,
+              supportedCodes: locales.map(localeTag),
+            );
       final baseTranslations =
           lookupAppLocalizations(localeFromTag(_locale)).toStringMap();
       _translations = await HWControlLocalizationStyleService.applyStyle(
@@ -2267,7 +2314,10 @@ Attach this archive to a support issue only after reviewing it for personal info
     var notificationsEnabled = _notificationsEnabled;
     var temperatureLimit = _temperatureLimit;
     var selectedLocale = _languagePreference;
-    var selectedLanguageStyle = _languageStyle;
+    var selectedLanguageStyle =
+        _languageStyle == HWControlLocalizationStyleService.ultrakill
+            ? HWControlLocalizationStyleService.standard
+            : _languageStyle;
     var piperEnabled = _piperTtsEnabled;
     var piperStatus = '';
     final piperExecutableController = TextEditingController(text: _piperExecutablePath);
@@ -2306,6 +2356,12 @@ Attach this archive to a support issue only after reviewing it for personal info
                             title: Text(locale['name'] ?? locale['code'] ?? ''),
                             value: locale['code'] ?? '',
                           ),
+                        const RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('ULTRAKILL'),
+                          subtitle: Text('Experimental • English-based'),
+                          value: HWControlLocalizationStyleService.ultrakill,
+                        ),
                       ],
                     ),
                   ),
@@ -2510,16 +2566,23 @@ Attach this archive to a support issue only after reviewing it for personal info
                 // Capture the dialog navigator before awaiting; BuildContext must not
                 // be reused across this asynchronous localization-style operation.
                 final dialogNavigator = Navigator.of(context);
-                final nextLocale = HWControlLanguageService.resolveLocale(
-                  savedLocale: selectedLocale,
-                  supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
-                );
+                final isUltrakill =
+                    selectedLocale == HWControlLocalizationStyleService.ultrakill;
+                final nextLocale = isUltrakill
+                    ? 'en-US'
+                    : HWControlLanguageService.resolveLocale(
+                        savedLocale: selectedLocale,
+                        supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
+                      );
+                final nextStyle = isUltrakill
+                    ? HWControlLocalizationStyleService.ultrakill
+                    : selectedLanguageStyle;
                 final baseTranslations =
                     lookupAppLocalizations(localeFromTag(nextLocale)).toStringMap();
                 final nextTranslations =
                     await HWControlLocalizationStyleService.applyStyle(
                   localeCode: nextLocale,
-                  style: selectedLanguageStyle,
+                  style: nextStyle,
                   translations: baseTranslations,
                 );
                 if (!mounted || !dialogNavigator.mounted) return;
@@ -2527,7 +2590,7 @@ Attach this archive to a support issue only after reviewing it for personal info
                   _notificationsEnabled = notificationsEnabled;
                   _temperatureLimit = temperatureLimit;
                   _languagePreference = selectedLocale;
-                  _languageStyle = selectedLanguageStyle;
+                  _languageStyle = nextStyle;
                   _piperTtsEnabled = piperEnabled;
                   _piperExecutablePath = piperExecutableController.text.trim();
                   _piperModelPath = piperModelController.text.trim();
