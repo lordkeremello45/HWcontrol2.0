@@ -2875,6 +2875,12 @@ Attach this archive to a support issue only after reviewing it for personal info
   }
 
   Future<void> _playGameModeSound(bool enabled) async {
+    if (_languageStyle == HWControlLocalizationStyleService.ultrakill) {
+      await _themeAudio.playEvent(
+        enabled ? 'game_mode.enabled' : 'game_mode.disabled',
+      );
+      return;
+    }
     // Short, locally synthesized gamer-style UI sound. No external audio
     // asset or network request is required; mode changes still work silently
     // if the platform audio backend is unavailable.
