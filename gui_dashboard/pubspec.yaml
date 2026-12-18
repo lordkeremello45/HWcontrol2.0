@@ -34,3 +34,4 @@ flutter:
     - assets/l10n/variants/en_US/ultrakill.arb
     - assets/l10n/variants/en_US/pirate.json
     - assets/scripts/ultrakill_shutdown.bat
+    - assets/themes/ultrakill/audio/
