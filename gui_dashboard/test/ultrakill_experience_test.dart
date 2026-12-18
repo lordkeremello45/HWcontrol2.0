@@ -4,6 +4,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hwcontrol_dashboard/l10n/app_localizations.dart';
+import 'package:hwcontrol_dashboard/l10n/app_localizations_map.dart';
+import 'package:hwcontrol_dashboard/services/localization_style_service.dart';
+import 'package:hwcontrol_dashboard/services/pulsar/pulsar_persona.dart';
 import 'package:hwcontrol_dashboard/services/theme/ultrakill_theme.dart';
 
 void main() {
@@ -45,4 +49,29 @@ void main() {
     expect(theme.colorScheme.error, HWControlUltrakillTheme.error);
     expect(theme.colorScheme.surface, HWControlUltrakillTheme.surface);
   });
+  test('ULTRAKILL overlay is opt-in and protected strings remain canonical', () async {
+    final english = lookupAppLocalizations(const Locale('en', 'US')).toStringMap();
+    final ultrakill = await HWControlLocalizationStyleService.applyStyle(
+      localeCode: 'en-US',
+      style: HWControlLocalizationStyleService.ultrakill,
+      translations: english,
+    );
+    final standard = await HWControlLocalizationStyleService.applyStyle(
+      localeCode: 'en-US',
+      style: HWControlLocalizationStyleService.standard,
+      translations: english,
+    );
+
+    expect(ultrakill['dashboard'], 'MACHINE STATUS');
+    expect(standard, english);
+    expect(ultrakill['securityBlockedTitle'], english['securityBlockedTitle']);
+    expect(ultrakill['updateStatusVerificationFailed'], english['updateStatusVerificationFailed']);
+  });
+
+  test('Pulsar only narrates known, factual system events', () {
+    expect(HWControlPulsarPersona.messageFor('bridge.connected'), isNotNull);
+    expect(HWControlPulsarPersona.messageFor('bridge.disconnected'), isNotNull);
+    expect(HWControlPulsarPersona.messageFor('unverified.event'), isNull);
+  });
+
 }
