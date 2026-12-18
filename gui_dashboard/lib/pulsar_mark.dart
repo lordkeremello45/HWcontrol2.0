@@ -8,11 +8,13 @@ class PulsarMark extends StatefulWidget {
     this.size = 76,
     this.animate = true,
     this.showBackground = false,
+    this.ultrakillMode = false,
   });
 
   final double size;
   final bool animate;
   final bool showBackground;
+  final bool ultrakillMode;
 
   @override
   State<PulsarMark> createState() => _PulsarMarkState();
@@ -23,7 +25,23 @@ class _PulsarMarkState extends State<PulsarMark>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 4200),
-  )..repeat();
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.animate) _controller.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant PulsarMark oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!widget.animate && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
 
   @override
   void dispose() {
@@ -37,7 +55,7 @@ class _PulsarMarkState extends State<PulsarMark>
       animation: _controller,
       child: CustomPaint(
         size: Size.square(widget.size),
-        painter: const _PulsarPainter(),
+        painter: _PulsarPainter(monochrome: widget.ultrakillMode),
       ),
       builder: (context, child) {
         final phase = _controller.value * 2 * math.pi;
@@ -52,7 +70,9 @@ class _PulsarMarkState extends State<PulsarMark>
 
     return Semantics(
       image: true,
-      label: 'Pulsar, HWcontrol2.0 mascot',
+      label: widget.ultrakillMode
+        ? 'Pulsar, HWcontrol2.0 system operator'
+        : 'Pulsar, HWcontrol2.0 mascot',
       child: SizedBox(
         width: widget.size,
         height: widget.size,
@@ -68,7 +88,9 @@ class _PulsarMarkState extends State<PulsarMark>
 }
 
 class _PulsarPainter extends CustomPainter {
-  const _PulsarPainter();
+  const _PulsarPainter({this.monochrome = false});
+
+  final bool monochrome;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -86,17 +108,23 @@ class _PulsarPainter extends CustomPainter {
       ..cubicTo(w * .53, h * .13, w * .55, h * .035, w * .5, h * .035)
       ..close();
 
-    final shader = const LinearGradient(
+    final colors = monochrome
+        ? const <Color>[Color(0xFFFFFFFF), Color(0xFFBDBDBD), Color(0xFFFFFFFF)]
+        : const <Color>[
+            Color(0xFF08D8E9),
+            Color(0xFF075BFF),
+            Color(0xFF9B25F5),
+            Color(0xFFEF2DB4),
+            Color(0xFFFF874A),
+          ];
+    final stops = monochrome
+        ? const <double>[0, .5, 1]
+        : const <double>[0, .29, .56, .78, 1];
+    final shader = LinearGradient(
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
-      colors: <Color>[
-        Color(0xFF08D8E9),
-        Color(0xFF075BFF),
-        Color(0xFF9B25F5),
-        Color(0xFFEF2DB4),
-        Color(0xFFFF874A),
-      ],
-      stops: <double>[0, .29, .56, .78, 1],
+      colors: colors,
+      stops: stops,
     ).createShader(Offset.zero & size);
     canvas.drawPath(path, Paint()..shader = shader);
 
