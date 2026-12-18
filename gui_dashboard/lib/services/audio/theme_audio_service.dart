@@ -37,6 +37,10 @@ class HWControlThemeAudioService {
         'assets/themes/ultrakill/audio/bridge_offline.wav.b64',
     'diagnostics.completed':
         'assets/themes/ultrakill/audio/confirm.wav.b64',
+    'game_mode.enabled':
+        'assets/themes/ultrakill/audio/confirm.wav.b64',
+    'game_mode.disabled':
+        'assets/themes/ultrakill/audio/select.wav.b64',
   };
 
   static const Map<String, int> _cooldownsMs = <String, int>{
