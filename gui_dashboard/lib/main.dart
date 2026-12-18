@@ -145,9 +145,9 @@ class _HWControlAppState extends State<HWControlApp> {
           ? HWControlLocalizationStyleService.ultrakill
           : isPirate
               ? HWControlLocalizationStyleService.pirate
-          : settings['languageStyle'] == HWControlLocalizationStyleService.literary
-              ? HWControlLocalizationStyleService.literary
-              : HWControlLocalizationStyleService.standard;
+              : settings['languageStyle'] == HWControlLocalizationStyleService.literary
+                  ? HWControlLocalizationStyleService.literary
+                  : HWControlLocalizationStyleService.standard;
       final locale = isUltrakill || isPirate
           ? 'en-US'
           : HWControlLanguageService.resolveLocale(
@@ -766,9 +766,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ? HWControlLocalizationStyleService.ultrakill
           : isPirate
               ? HWControlLocalizationStyleService.pirate
-          : settings['languageStyle'] == HWControlLocalizationStyleService.literary
-              ? HWControlLocalizationStyleService.literary
-              : HWControlLocalizationStyleService.standard;
+              : settings['languageStyle'] == HWControlLocalizationStyleService.literary
+                  ? HWControlLocalizationStyleService.literary
+                  : HWControlLocalizationStyleService.standard;
       _locale = isUltrakill || isPirate
           ? 'en-US'
           : HWControlLanguageService.resolveLocale(
