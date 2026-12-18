@@ -843,7 +843,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (piperExecutable is String) _piperExecutablePath = piperExecutable;
         if (piperModel is String) _piperModelPath = piperModel;
         if (themeAudioEnabled is bool) _themeAudioEnabled = themeAudioEnabled;
-        if (themeAudioVolume is num) _themeAudioVolume = themeAudioVolume.toDouble().clamp(0.0, 1.0);
+        if (themeAudioVolume is num) _themeAudioVolume = themeAudioVolume.toDouble().clamp(0.0, 1.0).toDouble();
         _gameProfiles = gameProfiles;
         _automationRules = rules.isEmpty
             ? const <HardwareAutomationRule>[
@@ -2675,7 +2675,7 @@ Attach this archive to a support issue only after reviewing it for personal info
                   _piperExecutablePath = piperExecutableController.text.trim();
                   _piperModelPath = piperModelController.text.trim();
                   _themeAudioEnabled = themeAudioEnabled;
-                  _themeAudioVolume = themeAudioVolume.clamp(0.0, 1.0);
+                  _themeAudioVolume = themeAudioVolume.clamp(0.0, 1.0).toDouble();
                   _locale = nextLocale;
                   _translations = nextTranslations;
                 });
