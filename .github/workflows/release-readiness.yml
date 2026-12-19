@@ -162,6 +162,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path release-assets | Out-Null
           gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --dir release-assets --pattern '*.msi' --pattern '*-Setup.exe' --pattern '*.zip'
@@ -170,6 +171,7 @@ jobs:
       - name: Verify trusted Authenticode signatures
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           $ErrorActionPreference = 'Stop'
           $targets = @(
             Get-ChildItem release-assets -File | Where-Object { $_.Extension -eq '.msi' -or $_.Name -like '*-Setup.exe' }
