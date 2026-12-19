@@ -2,9 +2,9 @@ name: Build and test HWControl
 
 on:
   push:
-    branches: [main, "feature/complete-engineering-integration"]
+    branches: [main, "feature/complete-engineering-integration", "feature/ultrakill-final-experience"]
   pull_request:
-    branches: [main]
+    branches: [main, "feature/ultrakill-final-experience"]
 
 permissions:
   contents: read
