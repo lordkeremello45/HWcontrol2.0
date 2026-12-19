@@ -61,8 +61,26 @@ def latest_platform_releases(releases: list[dict[str, Any]]) -> dict[str, dict[s
 
 def matching_assets(release: dict[str, Any], platform: str) -> list[dict[str, Any]]:
     patterns = [re.compile(p, re.IGNORECASE) for p in PLATFORMS[platform]["patterns"]]
+    source_assets = release.get("assets", [])
+
+    # Prefer the canonical Apple Silicon names emitted by release-macos.yml.
+    # Older releases may contain aliases with the platform suffix repeated
+    # (for example: ...-macos-macOS-AppleSilicon.pkg). If canonical assets
+    # exist, do not publish those aliases as separate downloads.
+    if platform == "macos":
+        tag = re.sub(r"-macos$", "", str(release.get("tag_name", "")), flags=re.IGNORECASE)
+        canonical_prefix = f"HWControl-{tag}-macOS-AppleSilicon".casefold()
+        canonical = [
+            asset for asset in source_assets
+            if str(asset.get("name", "")).casefold().startswith(canonical_prefix)
+            and any(p.search(str(asset.get("name", ""))) for p in patterns)
+            and safe_github_url(asset.get("browser_download_url"))
+        ]
+        if canonical:
+            return sorted(canonical, key=lambda a: str(a.get("name", "")).lower())
+
     assets = []
-    for asset in release.get("assets", []):
+    for asset in source_assets:
         name = str(asset.get("name", ""))
         if any(p.search(name) for p in patterns) and safe_github_url(asset.get("browser_download_url")):
             assets.append(asset)
