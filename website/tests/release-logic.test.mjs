@@ -65,6 +65,8 @@ test("filters Windows assets to real installer/archive formats", () => {
     tag_name: "v0.3.0-beta-windows",
     assets: [
       { name: "HWControl-Setup.exe", browser_download_url: assetUrl("v0.3.0-beta-windows", "HWControl-Setup.exe") },
+      { name: "HWControl-Windows-x64.msix", browser_download_url: assetUrl("v0.3.0-beta-windows", "HWControl-Windows-x64.msix") },
+      { name: "HWControl-Windows-x64.7z", browser_download_url: assetUrl("v0.3.0-beta-windows", "HWControl-Windows-x64.7z") },
       { name: "HWControl.msi", browser_download_url: assetUrl("v0.3.0-beta-windows", "HWControl.msi") },
       { name: "SHA256SUMS.txt", browser_download_url: assetUrl("v0.3.0-beta-windows", "SHA256SUMS.txt") },
       { name: "sbom.json", browser_download_url: assetUrl("v0.3.0-beta-windows", "sbom.json") },
@@ -72,7 +74,7 @@ test("filters Windows assets to real installer/archive formats", () => {
       { name: "external.exe", browser_download_url: "https://example.org/external.exe" }
     ]
   };
-  assert.deepEqual(getPackageAssets(release, "windows").map((asset) => asset.name), ["HWControl-Setup.exe", "HWControl.msi"]);
+  assert.deepEqual(getPackageAssets(release, "windows").map((asset) => asset.name), ["HWControl-Setup.exe", "HWControl-Windows-x64.msix", "HWControl-Windows-x64.7z", "HWControl.msi"]);
 });
 
 test("filters macOS and Linux to their installable package formats", () => {
@@ -86,11 +88,12 @@ test("filters macOS and Linux to their installable package formats", () => {
       { name: "HWControl.deb", browser_download_url: assetUrl("v0.3.0-beta-linux", "HWControl.deb") },
       { name: "HWControl.tar.gz", browser_download_url: assetUrl("v0.3.0-beta-linux", "HWControl.tar.gz") },
       { name: "HWControl.tar.zst", browser_download_url: assetUrl("v0.3.0-beta-linux", "HWControl.tar.zst") },
+      { name: "HWControl-Linux-x64.zip", browser_download_url: assetUrl("v0.3.0-beta-linux", "HWControl-Linux-x64.zip") },
       { name: "HWControl.dmg", browser_download_url: assetUrl("v0.3.0-beta-linux", "HWControl.dmg") }
     ] }
   };
   assert.deepEqual(getPackageAssets(releases.macos, "macos").map((asset) => asset.name), ["HWControl.dmg", "HWControl.pkg"]);
-  assert.deepEqual(getPackageAssets(releases.linux, "linux").map((asset) => asset.name), ["HWControl.deb", "HWControl.tar.gz", "HWControl.tar.zst"]);
+  assert.deepEqual(getPackageAssets(releases.linux, "linux").map((asset) => asset.name), ["HWControl.deb", "HWControl.tar.gz", "HWControl.tar.zst", "HWControl-Linux-x64.zip"]);
 });
 
 test("only trusts HTTPS GitHub URLs", () => {
@@ -134,4 +137,27 @@ test("finds a checksum manifest and formats package sizes", () => {
   assert.equal(isChecksumAsset("SHA256SUMS.txt"), true);
   assert.equal(formatSize(1024), "1.0 KB");
   assert.equal(formatSize(0), "");
+});
+
+
+test("selects platform-specific prereleases and includes every published package format", () => {
+  const releases = [
+    { tag_name: "v0.3.1-beta.1837-windows", prerelease: true, published_at: "2026-12-01T12:00:00Z", assets: [
+      ...["msix", "exe", "7z", "msi", "zip"].map((ext) => ({ name: `HWControl-v0.3.1-beta.1837-Windows-x64.${ext}`, browser_download_url: assetUrl("v0.3.1-beta.1837-windows", `HWControl-v0.3.1-beta.1837-Windows-x64.${ext}`) }))
+    ] },
+    { tag_name: "v0.3.1-beta.1837-linux", prerelease: true, published_at: "2026-12-01T12:01:00Z", assets: [
+      ...["deb", "tar.gz", "tar.zst", "zip"].map((ext) => ({ name: `HWControl-v0.3.1-beta.1837-Linux-x64.${ext}`, browser_download_url: assetUrl("v0.3.1-beta.1837-linux", `HWControl-v0.3.1-beta.1837-Linux-x64.${ext}`) }))
+    ] },
+    { tag_name: "v0.3.1-beta.1837-macos", prerelease: true, published_at: "2026-12-01T12:02:00Z", assets: [
+      ...["dmg", "pkg", "zip"].map((ext) => ({ name: `HWControl-v0.3.1-beta.1837-macOS-AppleSilicon.${ext}`, browser_download_url: assetUrl("v0.3.1-beta.1837-macos", `HWControl-v0.3.1-beta.1837-macOS-AppleSilicon.${ext}`) }))
+    ] }
+  ];
+  for (const platform of ["windows", "linux", "macos"]) {
+    const selected = selectPlatformRelease(releases, platform);
+    assert.equal(selected?.tag_name, `v0.3.1-beta.1837-${platform}`);
+    assert.ok(getPackageAssets(selected, platform).length > 0);
+  }
+  assert.equal(getPackageAssets(releases[0], "windows").length, 5);
+  assert.equal(getPackageAssets(releases[1], "linux").length, 4);
+  assert.equal(getPackageAssets(releases[2], "macos").length, 3);
 });
