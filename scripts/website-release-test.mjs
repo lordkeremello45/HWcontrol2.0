@@ -33,8 +33,20 @@ for (const platform of expected) {
     macos: /macos.*(apple.?silicon|arm64).*(\.pkg|\.dmg|\.zip)$/i,
     linux: /linux.*(x64|amd64).*(\.deb|\.tar\.gz|\.tar\.zst|\.rpm|\.zip)$/i,
   }[platform];
+  const seenNames = new Set();
+  const seenUrls = new Set();
   for (const asset of release.assets) {
     if (!asset.name || !safeGitHubUrl(asset.url)) throw new Error(`${platform}: malformed or unsafe asset entry`);
+    const normalizedName = asset.name.toLowerCase();
+    const normalizedUrl = asset.url.toLowerCase();
+    if (seenNames.has(normalizedName) || seenUrls.has(normalizedUrl)) {
+      throw new Error(`${platform}: duplicate package asset entry: ${asset.name}`);
+    }
+    seenNames.add(normalizedName);
+    seenUrls.add(normalizedUrl);
+    if (platform === 'macos' && normalizedName.includes('-macos-macos-apple')) {
+      throw new Error(`macos: legacy duplicate asset naming is not allowed: ${asset.name}`);
+    }
   }
   if (!release.assets.some((asset) => packagePattern.test(asset.name))) {
     throw new Error(`${platform}: no recognized installable package assets`);
