@@ -1,9 +1,10 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.20)
 project(HWControl2_0 C CXX)
 
 # C++ standard
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # CUDA acceleration for llama.cpp is opt-in so default cross-platform builds
 # remain usable without the CUDA toolkit. Enable with -DHWCONTROL_ENABLE_CUDA=ON
@@ -57,14 +58,14 @@ endif()
 add_subdirectory(ai_core)
 add_subdirectory(audio_core)
 
-# Independent Game Core: C++20 is scoped to its own targets; existing AI/audio
-# components retain the root project's C++17 contract.
+# The repository-wide native language baseline is C++20. Game Core also
+# declares cxx_std_20 explicitly on its public targets.
 option(HWCONTROL_BUILD_GAME_CORE "Build the independent Game Core foundation" ON)
 if(HWCONTROL_BUILD_GAME_CORE)
   add_subdirectory(hw_game_core)
 endif()
 
-# HWVision Game Mode policy core is kept on the root C++17 standard.
+# HWVision native targets inherit the repository-wide C++20 standard.
 add_subdirectory(hwvision/native)
 
 message(STATUS "HWControl 2.0 configuration completed successfully.")
