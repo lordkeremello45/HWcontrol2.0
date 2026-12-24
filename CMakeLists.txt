@@ -2,9 +2,10 @@ cmake_minimum_required(VERSION 3.20)
 
 project(HWControl2_0 LANGUAGES C CXX)
 
-# Repository-wide native language contract. Individual modules may add
-# stricter warnings, but must not silently lower the required C++ standard.
-set(CMAKE_CXX_STANDARD 20)
+# First-party native targets use C++20. Keep the upstream llama.cpp dependency
+# on its compatible C++17 baseline: its pinned revision uses UTF-8 literals
+# that become char8_t in C++20 and fail on current MSVC.
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -60,6 +61,10 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(llama_cpp)
+
+# From this point onward, project-owned native targets are created with C++20.
+# The llama.cpp targets above retain their upstream-compatible standard.
+set(CMAKE_CXX_STANDARD 20)
 
 # miniaudio is consumed as headers/source by audio_core; populating it without
 # adding its upstream project prevents unrelated upstream targets entering our build.
