@@ -10,7 +10,7 @@ target_include_directories(hwcontrol_audio_core
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
-target_compile_features(hwcontrol_audio_core PUBLIC cxx_std_17)
+target_compile_features(hwcontrol_audio_core PUBLIC cxx_std_20)
 target_include_directories(hwcontrol_audio_core PRIVATE "${miniaudio_SOURCE_DIR}")
 target_link_libraries(hwcontrol_audio_core PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
 if(UNIX AND NOT APPLE)
@@ -43,12 +43,15 @@ option(HWCONTROL_BUILD_AUDIO_PROBE "Build the local audio device probe utility" 
 if(HWCONTROL_BUILD_AUDIO_PROBE)
   add_executable(hwcontrol_audio_probe tools/audio_device_probe.cpp)
   target_link_libraries(hwcontrol_audio_probe PRIVATE HWControl::AudioCore)
-  target_compile_features(hwcontrol_audio_probe PRIVATE cxx_std_17)
+  target_compile_features(hwcontrol_audio_probe PRIVATE cxx_std_20)
+  set_target_properties(hwcontrol_audio_probe PROPERTIES CXX_EXTENSIONS OFF)
 endif()
 
 if(BUILD_TESTING)
   add_executable(hwcontrol_audio_core_tests tests/audio_engine_tests.cpp)
   target_link_libraries(hwcontrol_audio_core_tests PRIVATE HWControl::AudioCore)
+  target_compile_features(hwcontrol_audio_core_tests PRIVATE cxx_std_20)
+  set_target_properties(hwcontrol_audio_core_tests PROPERTIES CXX_EXTENSIONS OFF)
   add_test(NAME hwcontrol_audio_core_tests COMMAND hwcontrol_audio_core_tests)
   if(HWCONTROL_BUILD_AUDIO_PROBE)
     add_test(NAME hwcontrol_audio_probe_json COMMAND hwcontrol_audio_probe --json)
