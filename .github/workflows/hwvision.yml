@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   native-policy:
-    name: C++17 native engine (${{ matrix.platform }})
+    name: C++20 native engine (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
