@@ -34,7 +34,6 @@ endfunction()
 
 hwcontrol_harden_native_target(ai_engine)
 
-include(CTest)
 if(BUILD_TESTING)
     add_executable(ai_core_tests
         tests/core_tests.cpp
