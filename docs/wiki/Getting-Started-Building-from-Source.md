@@ -4,24 +4,36 @@ HWcontrol2.0 is a multi-language repository. Build only the components needed fo
 
 ## Prerequisites
 
-- CMake 3.16+ and a C++17 compiler
-- C++20 compiler for the independent Game Core target
-- Go 1.22 or the version declared in bridge_service/go.mod
+- CMake 3.20 or newer for the root project
+- A C++20-capable compiler (MSVC 19.29+, GCC 10+, or Clang 10+ recommended)
+- Go version declared in bridge_service/go.mod
 - Flutter/Dart version matching the CI workflow
+- Optional: CUDA Toolkit for NVIDIA llama.cpp acceleration
+- Optional: Xcode/Metal toolchain for Apple GPU acceleration
 - Optional: .NET 8 for the Windows hardware-identification helper
 - Optional: Rust stable, GNAT/SPARK and Node.js for their respective supporting components
 
 ## Native C++ components
 
-The root CMake project fetches pinned llama.cpp and miniaudio sources through FetchContent. CUDA acceleration is opt-in and disabled by default.
+The root CMake project enforces C++20 across ai_core, audio_core, Game Core and HWVision native targets. It fetches pinned llama.cpp and miniaudio sources through FetchContent. CUDA is opt-in; Metal is enabled by default on Apple platforms and can be disabled explicitly.
 
 ```sh
-cmake -S . -B build -DGGML_NATIVE=OFF -DGGML_CCACHE=OFF
+cmake -S . -B build -DBUILD_TESTING=ON -DGGML_CCACHE=OFF
 cmake --build build --parallel 2
 ctest --test-dir build --output-on-failure
 ```
 
-The root project builds ai_core and audio_core; hw_game_core is a separate C++20 foundation and can be disabled with HWCONTROL_BUILD_GAME_CORE=OFF. These are native helpers/components, not the current Go hardware-control runtime.
+Backend options:
+
+- `-DHWCONTROL_ENABLE_CUDA=ON`: enable CUDA on supported Windows/Linux build hosts with the CUDA Toolkit installed.
+- `-DHWCONTROL_ENABLE_METAL=OFF`: disable Metal on Apple platforms.
+- `-DHWCONTROL_ENABLE_NATIVE_OPTIMIZATION=ON`: optimize llama.cpp for the current build CPU; resulting binaries may not run on older/different CPUs.
+- `-DHWCONTROL_BUILD_GAME_CORE=OFF`: omit the independent Game Core foundation.
+- `-DBUILD_TESTING=OFF`: omit native test targets.
+
+Equivalent platform configure/build/test presets are available in `CMakePresets.json`. List them with `cmake --list-presets`.
+
+The root project builds ai_core and audio_core; hw_game_core remains independently buildable as a separate C++20 foundation. These are native helpers/components, not the current Go hardware-control runtime.
 
 ## Go bridge
 
