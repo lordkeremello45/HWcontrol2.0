@@ -31,7 +31,7 @@ Backend options:
 - `-DHWCONTROL_BUILD_GAME_CORE=OFF`: omit the independent Game Core foundation.
 - `-DBUILD_TESTING=OFF`: omit native test targets.
 
-Equivalent platform configure/build/test presets are available in `CMakePresets.json`. List them with `cmake --list-presets`.
+Equivalent platform configure/build/test presets are available in `CMakePresets.json` (preset schema requires CMake 3.21+; manual root configuration works with CMake 3.20). List them with `cmake --list-presets`.
 
 The root project builds ai_core and audio_core; hw_game_core remains independently buildable as a separate C++20 foundation. These are native helpers/components, not the current Go hardware-control runtime.
 
