@@ -8,7 +8,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 
 function(hwvision_apply_hardening target)
-  target_compile_features(${target} PUBLIC cxx_std_17)
+  target_compile_features(${target} PUBLIC cxx_std_20)
   set_target_properties(${target} PROPERTIES
     CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON
   )
@@ -41,7 +41,6 @@ if(TARGET PkgConfig::HWVISION_FFMPEG)
   target_link_libraries(hwvision_hdr10plus PUBLIC PkgConfig::HWVISION_FFMPEG)
   target_compile_definitions(hwvision_hdr10plus PUBLIC HWVISION_HAS_FFMPEG=1)
 endif()
-
 
 add_library(hwvision_render_pipeline STATIC src/render_pipeline.cpp)
 add_library(HWVision::RenderPipeline ALIAS hwvision_render_pipeline)
