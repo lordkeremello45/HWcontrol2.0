@@ -56,7 +56,7 @@ Authenticated Go Bridge (localhost; existing HMAC/nonce request-response contrac
    |                         |
 Game process/session     Read-only hardware telemetry
    |                         |
-HWVision C++17 Policy Core (pure deterministic decisions)
+HWVision C++20 Policy Core (pure deterministic decisions)
    |                         |
 Safe Action Plan / capability-gated provider requests
    |                         |
@@ -72,7 +72,7 @@ Display API adapter -> validated capability snapshot -> color-managed frame grap
 
 ## 4. First native Game Mode slice
 
-The C++17 Game Mode policy core is deliberately side-effect-free. It accepts validated game-detection, foreground, power, thermal and telemetry inputs, then emits a bounded plan.
+The C++20-built Game Mode policy core is deliberately side-effect-free (the initial implementation was authored against C++17). It accepts validated game-detection, foreground, power, thermal and telemetry inputs, then emits a bounded plan.
 
 Fail-closed rules:
 - Unknown game detection => monitoring only.
@@ -114,7 +114,7 @@ Do not call SDR-to-HDR expansion lossless. It cannot recover source information 
 
 - CPU renderer unit tests now cover transfer-function round trips, PQ reference points, buffer validation, non-finite pixels, alpha preservation, highlight compression, output peak bounds and ordered dithering. These are initial unit tests, not full colorimetric conformance.
 - Unit tests for policy boundaries, NaN/infinity, stale telemetry, unknown capabilities, battery and thermal overrides.
-- CMake C++17 build and CTest on Windows x64, Linux x64 and macOS 14+ Apple Silicon.
+- CMake C++20 build and CTest on Windows x64, Linux x64 and macOS 14+ Apple Silicon.
 - Flutter analyze/test for the UI prototype.
 - Native adapter tests must use OS APIs behind injectable interfaces.
 - Pixel pipeline needs deterministic reference-image tests, color patch error metrics and frame-time benchmarks.
