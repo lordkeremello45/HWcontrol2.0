@@ -213,7 +213,7 @@ cmake --build build/game-core --config Release
 ctest --test-dir build/game-core -C Release --output-on-failure
 ~~~
 
-The root project uses C++17 for existing AI/audio targets. Game Core sets C++20 on its own target only; it does not raise or overwrite the root standard.
+The root project builds first-party native targets as C++20. Game Core also declares `cxx_std_20` explicitly on its own targets so it remains correct when built standalone. The upstream pinned llama.cpp dependency is configured before the root switches first-party targets to C++20 and remains on its compatible C++17 baseline.
 
 CI validates the portable foundation on Windows x64, Linux x64 and an Apple Silicon macOS 15 runner with the deployment target pinned to macOS 14. Sanitizer validation is enabled on Linux. The Windows Game Core CI build compiles the DX12 triangle sample when the Windows SDK is available; CI does not execute it on a physical GPU. Linux and macOS validate the portable foundation only. GPU integration tests will be added only when a runner/device capable of exercising the backend is available.
 
