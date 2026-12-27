@@ -1,10 +1,10 @@
 # HWVision
 
-HWVision is an independent C++17 image-processing engine and Flutter desktop companion in the HWcontrol ecosystem.
+HWVision is an independent C++20 native image-processing engine and Flutter desktop companion in the HWcontrol ecosystem.
 
 ## Priority and status
 
-The first engineering priority is the **Game Mode Engine**. A pure, deterministic C++17 policy core is included under native/. It consumes game-session, foreground, power, thermal and validated telemetry state and emits a bounded policy plan. It does not yet execute OS or GPU optimization actions.
+The first engineering priority is the **Game Mode Engine**. A pure, deterministic policy core is included under native/ and is compiled as C++20 by its native CMake target. It consumes game-session, foreground, power, thermal and validated telemetry state and emits a bounded policy plan. It does not yet execute OS or GPU optimization actions.
 
 The native CMake build now discovers optional FFmpeg, OpenColorIO, OpenEXR and Vulkan development packages, plus the native DXGI/D3D12 or Metal system frameworks where applicable. Discovery is non-fatal by default, performs no downloads, and does not claim runtime integration; see [dependency policy](docs/DEPENDENCIES.md). The native layer also contains a first CPU reference color pipeline. It processes explicit RGBA buffers and supports sRGB, BT.709, linear and ST 2084 PQ transfer functions, BT.709/BT.2020 primary conversion, a continuous luminance shoulder, optional output gamut clipping and ordered dithering. It is a low-level reference primitive, not yet integrated with a video decoder, platform display API or Flutter runtime.
 
@@ -13,7 +13,7 @@ The native CMake build now discovers optional FFmpeg, OpenColorIO, OpenEXR and V
 HDR10+ (SMPTE ST 2094-40 Application #4) is the primary dynamic-HDR format targeted by HWVision; HDR10 remains the static fallback.
 
 **IMPLEMENTED (foundation):**
-- C++17 semantic metadata model and validator for Application Version 0/1 constraints.
+- C++20-built semantic metadata model and validator for Application Version 0/1 constraints (the initial implementation was authored against C++17).
 - Deterministic output-route policy for verified native passthrough, software metadata-driven tone mapping, HDR10 static fallback and SDR fallback.
 - Flutter capability model separates HDR10+ metadata, native passthrough, ADVANCED and GAMING states.
 - CPU reference color-processing primitives for transfer functions, BT.709/BT.2020 primary conversion, luminance shoulder, output bounds and ordered dithering.
