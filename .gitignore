@@ -1,4 +1,6 @@
-# Native C/C++ and CMake build products
+# ---------------------------------------------------------------------------
+# Native C/C++ build products
+# ---------------------------------------------------------------------------
 *.d
 *.slo
 *.lo
@@ -13,6 +15,7 @@
 *.dwo
 *.gcda
 *.gcno
+*.gcov
 *.profraw
 *.profdata
 *.coverage
@@ -28,8 +31,14 @@
 *.exe
 *.out
 *.app
+*.core
+core
+core.*
+*.dmp
+*.crash
+*.stackdump
 
-# CMake generated state
+# CMake / Ninja generated state
 build/
 Build/
 build-*/
@@ -40,25 +49,40 @@ cmake_install.cmake
 install_manifest.txt
 compile_commands.json
 Testing/
-.cache/
 CMakeUserPresets.json
+build.ninja
+.ninja_deps
+.ninja_log
+.ninja_lock
+.cache/
+.ccache/
 
-# Native build caches and package staging
+# Native dependency/build caches and package staging
 vcpkg_installed/
+_conan/
+.conan/
 _artifacts/
 artifacts/
 dist/
 out/
+package/
+package-output/
+release-artifacts/
+staging/
 
-# Go bridge build outputs and profiling data
+# Go build outputs, test binaries and coverage/profiling data
 /bridge-service
 /bridge-service.exe
 /security-guardian
 /security-guardian.exe
 /sensor-adapter-check.exe
+/bridge_service/bridge_service
+/bridge_service/security_guardian/security_guardian
 *.test
 *.prof
+*.coverprofile
 coverage.out
+coverage.html
 
 # .NET build and test outputs
 **/bin/
@@ -66,6 +90,12 @@ coverage.out
 TestResults/
 *.user
 *.suo
+*.cache
+*.VC.db
+*.VC.VC.opendb
+*.sdf
+*.opensdf
+ipch/
 
 # Rust build output
 **/target/
@@ -86,34 +116,89 @@ website/.astro/
 .npm/
 npm-debug.log*
 yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# Downloaded runtime models (model metadata in /models remains trackable)
+# Downloaded runtime models.
+# Keep /models/*.json metadata tracked; ignore only actual model payloads.
 /ai_core/models/
 *.gguf
 *.safetensors
 *.onnx
 
-# Python tooling caches (not part of the production runtime)
+# Pulsar local training/model artifacts.
+# Keep source code, policy files, training configuration and curated datasets trackable.
+# Store large checkpoints and generated runs outside Git.
+/pulsar/base/
+/pulsar/cache/
+/pulsar/checkpoints/
+/pulsar/runs/
+/pulsar/outputs/
+/pulsar/logs/
+/pulsar/**/*.pt
+/pulsar/**/*.pth
+/pulsar/**/*.ckpt
+/pulsar/**/*.bin
+
+# Python tooling caches and generated reports
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+ENV/
+env/
+.tox/
+.nox/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.ipynb_checkpoints/
+htmlcov/
+.coverage
+.coverage.*
 
-# Local secrets and environment overrides
+# Local secrets and environment overrides.
+# Do not use a blanket *.key rule: security/fetch-status/bridger.key is a
+# deliberately public canary asset required by release packaging.
 .env
 .env.*
 !.env.example
 !.env.template
 *.local
+.secrets/
+secrets/
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+*.provisionprofile
+*.key.pem
+*_private.pem
+*_private.key
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
 
 # Temporary files and editor/OS state
 *.tmp
+*.temp
 *.log
 *.bak
 *.swp
+*.swo
+*.orig
+*.rej
+*.pid
+*.seed
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
 Thumbs.db
+ehthumbs.db
 Desktop.ini
 .vscode/
 .vs/
