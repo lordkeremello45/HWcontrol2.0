@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.16)
-project(HWControlGameCore LANGUAGES CXX)
-
-# Allow fast, dependency-free validation as a standalone CMake project.
+# This component can be built standalone or included by the root project.
+# In the latter case, inherit the root CMake version, policies and project scope.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  cmake_minimum_required(VERSION 3.20)
+  project(HWControlGameCore LANGUAGES CXX)
   include(CTest)
 endif()
 
