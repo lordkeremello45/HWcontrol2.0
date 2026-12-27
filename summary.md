@@ -53,7 +53,7 @@ The layers have different responsibilities:
 
 1. **GUI — Flutter/Dart:** presents the dashboard, user settings, graphs, profiles, diagnostics, and user-facing errors.
 2. **Bridge — Go:** provides the local communication boundary between the GUI and backend services. The repository documents loopback communication authenticated with HMAC-SHA-256. Authentication does not replace per-command authorization, validation, or safe hardware capability checks.
-3. **Native helpers — C++17/CMake:** `ai_core` and `audio_core` provide separate native AI/audio functionality. They are not currently the shared hardware collection/control layer.
+3. **Native helpers — C++20/CMake:** `ai_core` and `audio_core` provide separate native AI/audio functionality. They are not currently the shared hardware collection/control layer.
 4. **Platform adapters:** obtain telemetry or perform operations through platform-specific mechanisms. Unsupported or unsafe control paths should remain monitor-only.
 5. **Security policy — Ada/SPARK:** expresses contracts and fail-closed decisions for selected safety-sensitive inputs and commands. Its existence does not mean every runtime request already passes through the SPARK code.
 6. **Supporting components:** Rust support code, a Windows C# hardware-identity collector, and optional local AI/audio components exist in the repository's broader design. Each has a specific boundary and must not be treated as an authorization source unless explicitly implemented and verified.
@@ -64,7 +64,7 @@ The layers have different responsibilities:
 |---|---|
 | Flutter / Dart | Cross-platform desktop interface |
 | Go | Local bridge, request handling, and platform integration |
-| C++17 / CMake | Separate native AI and audio helper modules; a shared hardware engine remains a target architecture |
+| C++20 / CMake | Separate native AI and audio helper modules, Game Core and HWVision native targets; a shared hardware engine remains a target architecture |
 | Ada/SPARK | Contract-based safety policy and formal-analysis target |
 | Rust | Supporting native/FFI boundary code where enabled |
 | C# | Windows hardware-identity metadata collection; read-only/untrusted input |
