@@ -5,9 +5,9 @@ Install only the toolchains required for the component you are building. CI work
 ## Core desktop stack
 
 - Git
-- CMake 3.16+
-- C++17 compiler for ai_core/audio_core
-- C++20 compiler for hw_game_core
+- CMake 3.20+ for the root build (standalone Game Core/HWVision builds retain their own minimums)
+- C++20-capable compiler for all first-party native CMake targets (ai_core, audio_core, hw_game_core and hwvision/native)
+- llama.cpp remains an upstream C++17 dependency for the pinned revision's MSVC char8_t compatibility
 - Go 1.26.11 (pinned by bridge_service/go.mod; security baseline for the bridge toolchain)
 - Flutter/Dart version pinned by the repository CI workflow
 - Platform-native SDK/tooling for the target package
