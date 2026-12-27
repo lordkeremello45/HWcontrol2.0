@@ -95,9 +95,12 @@ class _HWControlAppState extends State<HWControlApp> {
       final settings = await _userData.readSettings();
       final savedLocale = settings['language'] as String?;
       final setupCompleted = settings['setupWizardCompleted'] == true;
-      final style = settings['languageStyle'] == HWControlLocalizationStyleService.literary
-          ? HWControlLocalizationStyleService.literary
-          : HWControlLocalizationStyleService.standard;
+      final savedStyle = settings['languageStyle'];
+      final style = savedStyle == HWControlLocalizationStyleService.ultrakill
+          ? HWControlLocalizationStyleService.ultrakill
+          : savedStyle == HWControlLocalizationStyleService.literary
+              ? HWControlLocalizationStyleService.literary
+              : HWControlLocalizationStyleService.standard;
       final locale = HWControlLanguageService.resolveLocale(
         savedLocale: savedLocale,
         supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
@@ -707,9 +710,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final settings = await _userData.readSettings();
       final savedLocale = settings['language'] as String?;
       _languagePreference = savedLocale ?? HWControlLanguageService.systemDefault;
-      _languageStyle = settings['languageStyle'] == HWControlLocalizationStyleService.literary
-          ? HWControlLocalizationStyleService.literary
-          : HWControlLocalizationStyleService.standard;
+      final savedStyle = settings['languageStyle'];
+      _languageStyle = savedStyle == HWControlLocalizationStyleService.ultrakill
+          ? HWControlLocalizationStyleService.ultrakill
+          : savedStyle == HWControlLocalizationStyleService.literary
+              ? HWControlLocalizationStyleService.literary
+              : HWControlLocalizationStyleService.standard;
       _locale = HWControlLanguageService.resolveLocale(
         savedLocale: savedLocale,
         supportedCodes: locales.map(localeTag),
@@ -2306,6 +2312,12 @@ Attach this archive to a support issue only after reviewing it for personal info
                             title: Text(locale['name'] ?? locale['code'] ?? ''),
                             value: locale['code'] ?? '',
                           ),
+                        const RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('ULTRAKILL'),
+                          subtitle: Text('English-based • ULTRAKILL-inspired interface style'),
+                          value: HWControlLocalizationStyleService.ultrakill,
+                        ),
                       ],
                     ),
                   ),
@@ -2510,16 +2522,23 @@ Attach this archive to a support issue only after reviewing it for personal info
                 // Capture the dialog navigator before awaiting; BuildContext must not
                 // be reused across this asynchronous localization-style operation.
                 final dialogNavigator = Navigator.of(context);
-                final nextLocale = HWControlLanguageService.resolveLocale(
-                  savedLocale: selectedLocale,
-                  supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
-                );
+                final isUltrakill =
+                    selectedLocale == HWControlLocalizationStyleService.ultrakill;
+                final nextLocale = isUltrakill
+                    ? 'en-US'
+                    : HWControlLanguageService.resolveLocale(
+                        savedLocale: selectedLocale,
+                        supportedCodes: AppLocalizations.supportedLocales.map(localeTag),
+                      );
+                final nextStyle = isUltrakill
+                    ? HWControlLocalizationStyleService.ultrakill
+                    : selectedLanguageStyle;
                 final baseTranslations =
                     lookupAppLocalizations(localeFromTag(nextLocale)).toStringMap();
                 final nextTranslations =
                     await HWControlLocalizationStyleService.applyStyle(
                   localeCode: nextLocale,
-                  style: selectedLanguageStyle,
+                  style: nextStyle,
                   translations: baseTranslations,
                 );
                 if (!mounted || !dialogNavigator.mounted) return;
@@ -2527,7 +2546,7 @@ Attach this archive to a support issue only after reviewing it for personal info
                   _notificationsEnabled = notificationsEnabled;
                   _temperatureLimit = temperatureLimit;
                   _languagePreference = selectedLocale;
-                  _languageStyle = selectedLanguageStyle;
+                  _languageStyle = nextStyle;
                   _piperTtsEnabled = piperEnabled;
                   _piperExecutablePath = piperExecutableController.text.trim();
                   _piperModelPath = piperModelController.text.trim();
