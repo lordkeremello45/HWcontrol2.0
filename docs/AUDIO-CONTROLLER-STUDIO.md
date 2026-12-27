@@ -26,7 +26,7 @@ Audio Controller Studio is an experimental local microphone-processing and analy
 
 - **Flutter/Dart:** profile editor, live meters, native start/stop control, and a current-frame FFT visualizer exist in source. A scrolling spectrogram history, visual routing graph, end-to-end latency measurement, and backend-confirmed dropout counters remain future work. Callback processing-time and nominal-budget-overrun counters are implemented. Capability status must remain explicit.
 - **Authenticated Go bridge:** control plane only; device selection, configuration, status, and permissions. Audio buffers must not traverse HTTP/JSON or the bridge.
-- **C++17 DSP core:** bounded, allocation-free processing per audio block; float32 samples; interleaved stereo in the first iteration.
+- **C++20 DSP core:** bounded, allocation-free processing per audio block; float32 samples; interleaved stereo in the first iteration.
 - **Platform adapters:** the current device host uses miniaudio's platform backends (WASAPI on Windows, ALSA-compatible devices on Linux, Core Audio on macOS). Capture and playback are implemented as a native prototype; system loopback capture, virtual-device creation, and per-application routing are separate unimplemented capabilities.
 - **Safety boundary:** output limiter and finite-sample sanitation; no hidden recording or transmission.
 
