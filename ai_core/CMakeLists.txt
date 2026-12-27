@@ -20,6 +20,11 @@ if(UNIX AND NOT APPLE)
 endif()
 
 function(hwcontrol_harden_native_target target)
+    # Explicitly require C++20 for project-owned AI targets. This function is
+    # never applied to llama.cpp/ggml, which must retain its C++17 baseline.
+    target_compile_features(${target} PRIVATE cxx_std_20)
+    set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF)
+
     if(MSVC)
         target_compile_options(${target} PRIVATE /GS /sdl /guard:cf)
         target_link_options(${target} PRIVATE /GUARD:CF /DYNAMICBASE /NXCOMPAT)
