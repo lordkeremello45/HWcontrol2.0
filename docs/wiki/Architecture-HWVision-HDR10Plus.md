@@ -1,6 +1,6 @@
 # Architecture: HWVision HDR10+
 
-**Status:** PARTIAL. The first C++17 HDR10+ semantic metadata and output-policy slice is implemented. Bitstream parsing, pixel processing, native display adapters and physical hardware validation are NOT IMPLEMENTED.
+**Status:** PARTIAL. The first HDR10+ semantic metadata and output-policy slice is implemented and its native CMake targets now require C++20 (the initial implementation was authored against C++17). Bitstream parsing, pixel processing, native display adapters and physical hardware validation are NOT IMPLEMENTED.
 
 ## Product decision
 
