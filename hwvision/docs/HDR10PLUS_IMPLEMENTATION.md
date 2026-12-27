@@ -2,7 +2,7 @@
 
 **Decision:** HDR10+ (SMPTE ST 2094-40, Application #4) is the primary dynamic-HDR format targeted by HWVision. HDR10 remains the static-HDR fallback; SDR remains the baseline path.
 
-**Status as of 2026-11-15:** PARTIAL — C++17 metadata model/validator and deterministic output-route policy are implemented. Bitstream extraction, decoding, pixel processing, native display integration and hardware certification are not implemented.
+**Status as of 2026-11-15:** PARTIAL — C++20-built metadata model/validator and deterministic output-route policy (the initial implementation was authored against C++17) are implemented. Bitstream extraction, decoding, pixel processing, native display integration and hardware certification are not implemented.
 
 ## Implemented in this change
 
