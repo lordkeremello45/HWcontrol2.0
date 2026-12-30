@@ -2,6 +2,12 @@
 
 This integration replaces third-party automation with a native Google Apps Script trigger.
 
+## Submit feedback
+
+Use the public HWcontrol feedback form:
+
+**[Open the HWcontrol Feedback Form](https://docs.google.com/forms/d/e/1FAIpQLSdsjxyNhMo7yZnbx7bAMRcLEe1-pc4H3RTfFbTu0NKdEsF6HA/viewform)**
+
 ## Data flow
 
 Google Form → Google Sheets response tab → Apps Script (on form submit) → GitHub Issue → GitHub Actions → GitLab Mirror
