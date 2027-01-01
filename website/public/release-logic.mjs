@@ -1,6 +1,12 @@
 const REPOSITORY = "lordkeremello45/HWcontrol2.0";
 const PLATFORMS = new Set(["windows", "macos", "linux"]);
 
+function isPlatformTag(tag, platform) {
+  return new RegExp(`-${platform}const REPOSITORY = "lordkeremello45/HWcontrol2.0";
+, "i").test(tag) ||
+    /^v\\d+\\.\\d+\\.\\d+-beta\\.\\d+$/i.test(tag);
+}
+
 export function safeReleaseUrl(value) {
   if (typeof value !== "string" || !value) return null;
   try {
@@ -16,7 +22,7 @@ export function isValidManifest(manifest) {
   if (!manifest || manifest.schema !== 1 || manifest.project !== "HWControl" || manifest.repository !== REPOSITORY || !manifest.platforms) return false;
   for (const platform of PLATFORMS) {
     const release = manifest.platforms[platform];
-    if (!release || typeof release.tag !== "string" || !new RegExp(`-${platform}$`, "i").test(release.tag)) return false;
+    if (!release || typeof release.tag !== "string" || !isPlatformTag(release.tag, platform)) return false;
     if (!safeReleaseUrl(release.release_url) || !Array.isArray(release.assets) || release.assets.length === 0) return false;
     if (!release.assets.every((asset) => asset && typeof asset.name === "string" && safeReleaseUrl(asset.url))) return false;
   }
