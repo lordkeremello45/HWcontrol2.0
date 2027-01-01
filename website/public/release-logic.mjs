@@ -2,11 +2,9 @@ const REPOSITORY = "lordkeremello45/HWcontrol2.0";
 const PLATFORMS = new Set(["windows", "macos", "linux"]);
 
 function isPlatformTag(tag, platform) {
-  return new RegExp(`-${platform}const REPOSITORY = "lordkeremello45/HWcontrol2.0";
-, "i").test(tag) ||
-    /^v\\d+\\.\\d+\\.\\d+-beta\\.\\d+$/i.test(tag);
+  return new RegExp(`-${platform}$`, "i").test(tag) ||
+    /^v\d+\.\d+\.\d+-beta\.\d+$/i.test(tag);
 }
-
 export function safeReleaseUrl(value) {
   if (typeof value !== "string" || !value) return null;
   try {
