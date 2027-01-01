@@ -9,20 +9,9 @@ if (data.project !== 'HWControl') throw new Error('Unexpected project name');
 if (data.repository !== 'lordkeremello45/HWcontrol2.0') throw new Error('Unexpected repository');
 
 function isPlatformTag(tag, platform) {
-  return new RegExp(`-${platform}import fs from 'node:fs';
-
-const file = process.argv[2];
-if (!file) throw new Error('Usage: node scripts/website-release-test.mjs <release.json>');
-
-const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-if (data.schema !== 1) throw new Error(`Unsupported release manifest schema: ${data.schema}`);
-if (data.project !== 'HWControl') throw new Error('Unexpected project name');
-if (data.repository !== 'lordkeremello45/HWcontrol2.0') throw new Error('Unexpected repository');
-
-, "i").test(tag) ||
-    /^v\\d+\\.\\d+\\.\\d+-beta\\.\\d+$/i.test(tag);
+  return new RegExp(`-${platform}$`, "i").test(tag) ||
+    /^v\d+\.\d+\.\d+-beta\.\d+$/i.test(tag);
 }
-
 function safeGitHubUrl(value) {
   try {
     const url = new URL(value);
