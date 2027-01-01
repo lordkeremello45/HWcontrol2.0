@@ -68,6 +68,8 @@
       </CreateFolder>
       <RemoveFile Id="RemoveBridgeKey" Name="bridge.key" On="uninstall" />
       <RemoveFile Id="RemoveBridgeLog" Name="bridge.log" On="uninstall" />
+      <!-- Security services may create runtime state beneath this tree. Remove the complete product-owned tree on uninstall. -->
+      <util:RemoveFolderEx On="uninstall" Property="SECURITY_DATA" />
       <RemoveFolder Id="RemoveSecurityDirectory" Directory="SECURITY_DATA" On="uninstall" />
       <Environment Id="RemoveHWControlKey" Name="HWCONTROL_KEY" Action="remove" System="yes" />
       <RegistryValue Root="HKLM" Key="Software\HWControl" Name="BridgeDataInstalled" Type="integer" Value="1" KeyPath="yes" />
