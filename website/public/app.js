@@ -157,16 +157,33 @@ async function loadLiveReleases() {
 }
 
 function initializePlatformTabs() {
-  document.querySelectorAll(".platform").forEach((button) => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".platform").forEach((item) => {
-        item.classList.remove("active");
-        item.setAttribute("aria-selected", "false");
-      });
-      button.classList.add("active");
-      button.setAttribute("aria-selected", "true");
-      state.platform = button.dataset.platform;
-      render();
+  const tabs = [...document.querySelectorAll(".platform")];
+  const panel = $("#packages");
+
+  function activateTab(button, moveFocus = false) {
+    tabs.forEach((item) => {
+      const selected = item === button;
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+    });
+    state.platform = button.dataset.platform;
+    panel?.setAttribute("aria-labelledby", button.id);
+    if (moveFocus) button.focus();
+    render();
+  }
+
+  tabs.forEach((button, index) => {
+    button.addEventListener("click", () => activateTab(button));
+    button.addEventListener("keydown", (event) => {
+      let nextIndex;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateTab(tabs[nextIndex], true);
     });
   });
 }
