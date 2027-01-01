@@ -129,6 +129,34 @@ test("validates the static fallback manifest and resolves a platform", () => {
   assert.equal(getManifestPlatform(manifest, "windows"), null);
 });
 
+test("accepts a unified beta release tag for every platform in the fallback manifest", () => {
+  const tag = "v0.3.1-beta.1918";
+  const manifest = {
+    schema: 1,
+    project: "HWControl",
+    repository: "lordkeremello45/HWcontrol2.0",
+    platforms: {}
+  };
+  const packages = {
+    windows: "HWControl-v0.3.1-beta.1918-Windows-x64.msi",
+    macos: "HWControl-v0.3.1-beta.1918-macOS-AppleSilicon.dmg",
+    linux: "HWControl-v0.3.1-beta.1918-Linux-x64.deb"
+  };
+  for (const platform of ["windows", "macos", "linux"]) {
+    const name = packages[platform];
+    manifest.platforms[platform] = {
+      tag,
+      version: "0.3.1-beta.1918",
+      release_url: releaseUrl(tag),
+      assets: [{ name, url: assetUrl(tag, name) }]
+    };
+  }
+  assert.equal(isValidManifest(manifest), true);
+  for (const platform of ["windows", "macos", "linux"]) {
+    assert.equal(getManifestPlatform(manifest, platform)?.tag, tag);
+  }
+});
+
 test("finds a checksum manifest and formats package sizes", () => {
   const release = {
     assets: [{ name: "SHA256SUMS.txt", browser_download_url: assetUrl("v0.3.0-beta-linux", "SHA256SUMS.txt") }]
