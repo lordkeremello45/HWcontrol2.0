@@ -8,6 +8,10 @@ if (data.schema !== 1) throw new Error(`Unsupported release manifest schema: ${d
 if (data.project !== 'HWControl') throw new Error('Unexpected project name');
 if (data.repository !== 'lordkeremello45/HWcontrol2.0') throw new Error('Unexpected repository');
 
+function isPlatformTag(tag, platform) {
+  return new RegExp(`-${platform}$`, "i").test(tag) ||
+    /^v\d+\.\d+\.\d+-beta\.\d+$/i.test(tag);
+}
 function safeGitHubUrl(value) {
   try {
     const url = new URL(value);
@@ -21,7 +25,7 @@ const expected = ['windows', 'macos', 'linux'];
 for (const platform of expected) {
   const release = data.platforms?.[platform];
   if (!release) throw new Error(`Missing platform: ${platform}`);
-  if (!new RegExp(`-${platform}$`, 'i').test(release.tag)) {
+  if (!isPlatformTag(release.tag, platform)) {
     throw new Error(`${platform}: invalid tag ${release.tag}`);
   }
   if (!safeGitHubUrl(release.release_url)) throw new Error(`${platform}: invalid release_url`);

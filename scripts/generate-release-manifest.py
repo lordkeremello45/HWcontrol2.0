@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 REPOSITORY = "lordkeremello45/HWcontrol2.0"
+UNIFIED_BETA_TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$", re.IGNORECASE)
 
 PLATFORMS = {
     "windows": {
@@ -45,7 +46,10 @@ def latest_platform_releases(releases: list[dict[str, Any]]) -> dict[str, dict[s
         candidates = [
             r for r in releases
             if not r.get("draft")
-            and str(r.get("tag_name", "")).lower().endswith(cfg["suffix"])
+            and (
+                str(r.get("tag_name", "")).lower().endswith(cfg["suffix"])
+                or UNIFIED_BETA_TAG.fullmatch(str(r.get("tag_name", "")))
+            )
             and any(
                 re.search(pattern, str(asset.get("name", "")), re.IGNORECASE)
                 and safe_github_url(asset.get("browser_download_url"))
@@ -117,9 +121,12 @@ def release_manifest(release: dict[str, Any], platform: str) -> dict[str, Any]:
         asset = all_assets.get(name.lower())
         return asset.get("browser_download_url") if asset and safe_github_url(asset.get("browser_download_url")) else None
 
+    tag = str(release.get("tag_name", ""))
+    normalized_tag = tag.lstrip("v")
+    version = normalized_tag if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+", normalized_tag, re.IGNORECASE) else re.sub(r"-[^-]+$", "", normalized_tag)
     return {
-        "tag": release.get("tag_name"),
-        "version": re.sub(r"-[^-]+$", "", str(release.get("tag_name", "")).lstrip("v")),
+        "tag": tag,
+        "version": version,
         "published_at": release.get("published_at"),
         "release_url": release.get("html_url"),
         "assets": assets,
