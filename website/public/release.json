@@ -4,49 +4,49 @@
   "repository": "lordkeremello45/HWcontrol2.0",
   "platforms": {
     "windows": {
-      "tag": "v0.3.1-beta.1918",
-      "version": "0.3.1-beta.1918",
-      "published_at": "2026-12-26T10:53:51Z",
-      "release_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/tag/v0.3.1-beta.1918",
+      "tag": "v0.3.1-beta.1949",
+      "version": "0.3.1-beta.1949",
+      "published_at": "2027-01-01T21:05:15Z",
+      "release_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/tag/v0.3.1-beta.1949",
       "assets": [
         {
-          "name": "HWControl-v0.3.1-beta.1918-Windows-x64-MSIX.msix",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Windows-x64-MSIX.msix",
-          "size": 14547739,
+          "name": "HWControl-v0.3.1-beta.1949-Windows-x64-MSIX.msix",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Windows-x64-MSIX.msix",
+          "size": 14552705,
           "content_type": "application/msix",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Windows-x64-Setup.exe",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Windows-x64-Setup.exe",
-          "size": 41837030,
+          "name": "HWControl-v0.3.1-beta.1949-Windows-x64-Setup.exe",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Windows-x64-Setup.exe",
+          "size": 41804146,
           "content_type": "application/x-msdos-program",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Windows-x64.7z",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Windows-x64.7z",
-          "size": 33628956,
+          "name": "HWControl-v0.3.1-beta.1949-Windows-x64.7z",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Windows-x64.7z",
+          "size": 33624258,
           "content_type": "application/x-7z-compressed",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Windows-x64.msi",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Windows-x64.msi",
-          "size": 41177088,
+          "name": "HWControl-v0.3.1-beta.1949-Windows-x64.msi",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Windows-x64.msi",
+          "size": 41144320,
           "content_type": "application/x-msdownload",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Windows-x64.zip",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Windows-x64.zip",
-          "size": 48774817,
+          "name": "HWControl-v0.3.1-beta.1949-Windows-x64.zip",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Windows-x64.zip",
+          "size": 48778224,
           "content_type": "application/zip",
           "checksum_sha256_url": null
         }
       ],
       "integrity": {
-        "sha256sums_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Windows-x64.sha256",
+        "sha256sums_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Windows-x64.sha256",
         "sha512sums_url": null,
         "sha3_512sums_url": null,
         "ed25519_signature_url": null,
@@ -57,35 +57,35 @@
       }
     },
     "macos": {
-      "tag": "v0.3.1-beta.1918",
-      "version": "0.3.1-beta.1918",
-      "published_at": "2026-12-26T10:53:51Z",
-      "release_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/tag/v0.3.1-beta.1918",
+      "tag": "v0.3.1-beta.1949",
+      "version": "0.3.1-beta.1949",
+      "published_at": "2027-01-01T21:05:15Z",
+      "release_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/tag/v0.3.1-beta.1949",
       "assets": [
         {
-          "name": "HWControl-v0.3.1-beta.1918-macOS-AppleSilicon-app-bundle.zip",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-macOS-AppleSilicon-app-bundle.zip",
-          "size": 24340477,
+          "name": "HWControl-v0.3.1-beta.1949-macOS-AppleSilicon-app-bundle.zip",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-macOS-AppleSilicon-app-bundle.zip",
+          "size": 24347705,
           "content_type": "application/zip",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-macOS-AppleSilicon.dmg",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-macOS-AppleSilicon.dmg",
-          "size": 48741570,
+          "name": "HWControl-v0.3.1-beta.1949-macOS-AppleSilicon.dmg",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-macOS-AppleSilicon.dmg",
+          "size": 48757134,
           "content_type": "application/x-apple-diskimage",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-macOS-AppleSilicon.pkg",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-macOS-AppleSilicon.pkg",
-          "size": 24326455,
+          "name": "HWControl-v0.3.1-beta.1949-macOS-AppleSilicon.pkg",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-macOS-AppleSilicon.pkg",
+          "size": 24335760,
           "content_type": "application/octet-stream",
           "checksum_sha256_url": null
         }
       ],
       "integrity": {
-        "sha256sums_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-macOS-AppleSilicon.sha256",
+        "sha256sums_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-macOS-AppleSilicon.sha256",
         "sha512sums_url": null,
         "sha3_512sums_url": null,
         "ed25519_signature_url": null,
@@ -96,42 +96,42 @@
       }
     },
     "linux": {
-      "tag": "v0.3.1-beta.1918",
-      "version": "0.3.1-beta.1918",
-      "published_at": "2026-12-26T10:53:51Z",
-      "release_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/tag/v0.3.1-beta.1918",
+      "tag": "v0.3.1-beta.1949",
+      "version": "0.3.1-beta.1949",
+      "published_at": "2027-01-01T21:05:15Z",
+      "release_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/tag/v0.3.1-beta.1949",
       "assets": [
         {
-          "name": "HWControl-v0.3.1-beta.1918-Linux-x64.deb",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Linux-x64.deb",
-          "size": 14352206,
+          "name": "HWControl-v0.3.1-beta.1949-Linux-x64.deb",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Linux-x64.deb",
+          "size": 14358358,
           "content_type": "application/x-debian-package",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Linux-x64.tar.gz",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Linux-x64.tar.gz",
-          "size": 17602942,
+          "name": "HWControl-v0.3.1-beta.1949-Linux-x64.tar.gz",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Linux-x64.tar.gz",
+          "size": 17607675,
           "content_type": "application/gzip",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Linux-x64.tar.zst",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Linux-x64.tar.zst",
-          "size": 17414818,
+          "name": "HWControl-v0.3.1-beta.1949-Linux-x64.tar.zst",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Linux-x64.tar.zst",
+          "size": 17418848,
           "content_type": "application/octet-stream",
           "checksum_sha256_url": null
         },
         {
-          "name": "HWControl-v0.3.1-beta.1918-Linux-x64.zip",
-          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Linux-x64.zip",
-          "size": 21842666,
+          "name": "HWControl-v0.3.1-beta.1949-Linux-x64.zip",
+          "url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Linux-x64.zip",
+          "size": 21847551,
           "content_type": "application/zip",
           "checksum_sha256_url": null
         }
       ],
       "integrity": {
-        "sha256sums_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1918/HWControl-v0.3.1-beta.1918-Linux-x64.sha256",
+        "sha256sums_url": "https://github.com/lordkeremello45/HWcontrol2.0/releases/download/v0.3.1-beta.1949/HWControl-v0.3.1-beta.1949-Linux-x64.sha256",
         "sha512sums_url": null,
         "sha3_512sums_url": null,
         "ed25519_signature_url": null,
