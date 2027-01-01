@@ -153,6 +153,7 @@ extension AppLocalizationsStringMap on AppLocalizations {
       'clearAiModelCache': clearAiModelCache,
       'llmControlUnavailable': llmControlUnavailable,
       'storageUnavailable': storageUnavailable,
+      'detectedGame': detectedGame('{game}'),
       'gameModeWaiting': gameModeWaiting,
       'gameModeOff': gameModeOff,
       'activeGameProcess': activeGameProcess,
