@@ -10,6 +10,8 @@ HWcontrol2.0 now exposes a normalized hardware identity view through the authent
 - CPU manufacturer, model, architecture, physical cores and logical threads
 - GPU vendor, model and driver information
 - detection source and detection status
+- dynamic per-device inventory cards from the bridge, including sensor values and separately reported capabilities/actuators
+- partial, limited and incomplete discovery results remain visible as present when the device/component has been detected
 
 ## Platform backends
 
