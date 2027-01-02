@@ -65,7 +65,11 @@ The real-time callback remains independent of this worker and does not wait for 
 
 Render-graph dependency lists use std::ranges::sort and std::ranges::unique. The final vector erase remains explicit. This is a local readability improvement; it is not claimed to be a runtime performance optimization.
 
-### 4.4 Tests
+### 4.4 Cross-platform standard-library smoke test
+
+The root CMake build now registers tests/cpp20_feature_smoke.cpp when BUILD_TESTING is enabled. It compiles and executes the adopted C++20 standard-library surface: std::span, std::ranges algorithms/views, std::jthread, and std::stop_token. This catches toolchain/standard-library gaps in CI instead of assuming that the language mode flag is sufficient.
+
+### 4.5 Audio unit tests
 
 Audio unit tests cover:
 - span-based DSP processing and frame-count derivation;
