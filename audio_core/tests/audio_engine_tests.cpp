@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <limits>
+#include <span>
 
 namespace {
 void require(bool condition, const char* message) {
@@ -56,6 +57,33 @@ void testGainAndGate() {
   engine.process(samples.data(), 2);
   require(samples[0] == 0.0F && samples[1] == 0.0F, "gate did not suppress quiet signal");
   require(samples[2] == 0.5F && samples[3] == -0.5F, "gate altered loud signal");
+}
+
+void testSpanBasedCxx20BufferApis() {
+  using namespace hwcontrol::audio;
+
+  AudioEngine engine;
+  ProcessorConfig config;
+  config.limiterEnabled = false;
+  require(engine.configure(config, 48000.0), "span DSP configuration rejected");
+  std::array<float, 8> samples{{0.1F, -0.1F, 0.2F, -0.2F, 0.3F, -0.3F, 0.4F, -0.4F}};
+  engine.process(std::span<float>{samples});
+  require(engine.metrics().processedFrames == 4,
+          "span DSP API did not derive the stereo frame count");
+
+  AudioAnalyzer analyzer;
+  SpectrumFrame spectrum;
+  std::array<float, kFftSize * kChannelCount> frame{};
+  require(analyzer.analyze(std::span<const float>{frame}, 48000.0, spectrum),
+          "span analyzer rejected a correctly sized frame");
+  require(!analyzer.analyze(
+              std::span<const float>{frame.data(), frame.size() - 1U},
+              48000.0, spectrum),
+          "span analyzer accepted an incomplete stereo frame");
+
+  LoudnessMeter meter;
+  require(meter.configure(48000.0), "span loudness meter configuration rejected");
+  meter.process(std::span<const float>{frame});
 }
 
 void testNonFiniteSamplesAreContained() {
@@ -398,6 +426,7 @@ void testInvalidSampleRateFallsBack() {
 int main() {
   testLimiterAndMetrics();
   testGainAndGate();
+  testSpanBasedCxx20BufferApis();
   testNonFiniteSamplesAreContained();
   testEqualizerBoostsConfiguredBand();
   testCompressorReducesAboveThresholdLevel();
