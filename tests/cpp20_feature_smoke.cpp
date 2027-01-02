@@ -2,12 +2,16 @@
 #include <array>
 #include <atomic>
 #include <ranges>
+#include <source_location>
 #include <span>
 #include <stop_token>
 #include <thread>
 #include <vector>
 
 int main() {
+  const auto callSite = std::source_location::current();
+  if (callSite.line() == 0U || callSite.file_name()[0] == '\\0') return 4;
+
   std::array<int, 5> values{{5, 1, 4, 2, 3}};
   std::span<int> view{values};
   std::ranges::sort(view);
