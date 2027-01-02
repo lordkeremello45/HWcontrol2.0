@@ -18,6 +18,7 @@ bool hardwareInventoryStatusIsPresent(
     'available',
     'present',
     'permission_denied',
+    'stale',
   };
 
   if (presentStatuses.contains(status)) return true;
