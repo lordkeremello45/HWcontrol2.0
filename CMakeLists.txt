@@ -94,6 +94,15 @@ endif()
 
 add_subdirectory(hwvision/native)
 
+# Compile and execute a small cross-platform contract test for the C++20
+# standard-library facilities used by first-party native targets.
+if(BUILD_TESTING)
+  add_executable(hwcontrol_cpp20_feature_smoke tests/cpp20_feature_smoke.cpp)
+  target_compile_features(hwcontrol_cpp20_feature_smoke PRIVATE cxx_std_20)
+  set_target_properties(hwcontrol_cpp20_feature_smoke PROPERTIES CXX_EXTENSIONS OFF)
+  add_test(NAME hwcontrol_cpp20_feature_smoke COMMAND hwcontrol_cpp20_feature_smoke)
+endif()
+
 message(STATUS "HWControl native configuration:")
 message(STATUS "  C++ standard: C++${CMAKE_CXX_STANDARD}")
 message(STATUS "  Build testing: ${BUILD_TESTING}")
