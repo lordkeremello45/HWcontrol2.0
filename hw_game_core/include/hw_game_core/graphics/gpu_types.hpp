@@ -1,5 +1,6 @@
 #pragma once
 
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -45,18 +46,20 @@ enum class TextureUsage : std::uint32_t {
     transfer_destination = 1U << 5U
 };
 
-template <typename Enum>
-[[nodiscard]] constexpr Enum operator|(Enum lhs, Enum rhs) noexcept
-    requires requires { static_cast<std::uint32_t>(lhs); }
-{
+// Only the two explicitly declared usage enums are bitmasks. Constraining
+// these helpers prevents accidental bitwise operations on unrelated enums.
+template <typename T>
+concept GraphicsBitmaskEnum =
+    std::same_as<T, BufferUsage> || std::same_as<T, TextureUsage>;
+
+template <GraphicsBitmaskEnum Enum>
+[[nodiscard]] constexpr Enum operator|(Enum lhs, Enum rhs) noexcept {
     return static_cast<Enum>(
         static_cast<std::uint32_t>(lhs) | static_cast<std::uint32_t>(rhs));
 }
 
-template <typename Enum>
-[[nodiscard]] constexpr bool has_flag(Enum value, Enum flag) noexcept
-    requires requires { static_cast<std::uint32_t>(value); }
-{
+template <GraphicsBitmaskEnum Enum>
+[[nodiscard]] constexpr bool has_flag(Enum value, Enum flag) noexcept {
     return (static_cast<std::uint32_t>(value) &
             static_cast<std::uint32_t>(flag)) ==
            static_cast<std::uint32_t>(flag);
