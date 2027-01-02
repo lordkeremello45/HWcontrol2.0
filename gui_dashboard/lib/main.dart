@@ -26,6 +26,7 @@ import 'automation_rules.dart';
 import 'audio_controller_studio.dart';
 import 'services/ai/model_manager.dart';
 import 'services/bridge_line_decoder.dart';
+import 'services/hardware_inventory_display.dart';
 import 'services/companion_binary_locator.dart';
 import 'user_data_store.dart';
 import 'game_profile.dart';
@@ -350,6 +351,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _gpuModel = 'Bilinmiyor';
   String _gpuDriver = 'Bilinmiyor';
   String _hardwareDetectionStatus = 'Kontrol edilmedi';
+  List<Map<String, dynamic>> _hardwareDevices = const <Map<String, dynamic>>[];
   bool _gameModeEnabled = false;
   bool _performanceModeEnabled = false;
   bool _performanceLabOpen = false;
@@ -2035,6 +2037,11 @@ Attach this archive to a support issue only after reviewing it for personal info
         .whereType<Map>()
         .map((entry) => FanChannelTelemetry.fromJson(Map<String, dynamic>.from(entry)))
         .toList(growable: false);
+    final rawHardwareDevices = (data['hardwareDevices'] as List?) ?? const <dynamic>[];
+    final hardwareDevices = rawHardwareDevices
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
     setState(() {
       _cpuUsage = (data['cpuUsage'] as num?)?.toDouble() ?? 0;
       _cpuCoreCount = (data['cpuCoreCount'] as num?)?.toInt() ?? 0;
@@ -2078,6 +2085,7 @@ Attach this archive to a support issue only after reviewing it for personal info
       _gpuModel = data['gpuModel'] as String? ?? 'Bilinmiyor';
       _gpuDriver = data['gpuDriver'] as String? ?? 'Bilinmiyor';
       _hardwareDetectionStatus = data['detectionStatus'] as String? ?? 'partial';
+      _hardwareDevices = hardwareDevices;
       _gameModeEnabled = data['gameModeEnabled'] as bool? ?? false;
       _gameDetected = data['gameDetected'] as bool? ?? false;
       _gameProcessName = data['gameProcessName'] as String? ?? '';
@@ -3930,8 +3938,238 @@ Attach this archive to a support issue only after reviewing it for personal info
     );
   }
 
+  String _hardwarePresenceText(bool present) {
+    return hardwarePresenceLabel(
+      Localizations.localeOf(context).languageCode,
+      present,
+    );
+  }
+
+  bool get _hasDetectedHardware {
+    final knownIdentity = [
+      _systemManufacturer,
+      _systemModel,
+      _motherboardVendor,
+      _motherboardModel,
+      _cpuManufacturer,
+      _cpuModel,
+      _gpuVendor,
+      _gpuModel,
+      _biosVersion,
+    ].any((value) {
+      final normalized = value.trim().toLowerCase();
+      return normalized.isNotEmpty &&
+          normalized != 'bilinmiyor' &&
+          normalized != 'unknown' &&
+          normalized != 'n/a';
+    });
+    return hardwareInventoryStatusIsPresent(
+      _hardwareDetectionStatus,
+      hasDiscoveredDevice: _hardwareDevices.isNotEmpty || knownIdentity,
+    );
+  }
+
+  String _hardwareClassLabel(String rawClass) {
+    switch (rawClass.trim().toLowerCase()) {
+      case 'cpu':
+        return 'CPU';
+      case 'gpu':
+        return 'GPU';
+      case 'memory':
+        return Localizations.localeOf(context).languageCode == 'tr' ? 'Bellek' : 'Memory';
+      case 'system':
+        return Localizations.localeOf(context).languageCode == 'tr' ? 'Sistem' : 'System';
+      case 'motherboard':
+      case 'motherboard-controller':
+        return Localizations.localeOf(context).languageCode == 'tr' ? 'Anakart' : 'Motherboard';
+      case 'embedded-controller':
+        return Localizations.localeOf(context).languageCode == 'tr' ? 'Gömülü denetleyici' : 'Embedded controller';
+      default:
+        return rawClass.trim().isEmpty ? 'Device' : rawClass.trim();
+    }
+  }
+
+  IconData _hardwareClassIcon(String rawClass) {
+    switch (rawClass.trim().toLowerCase()) {
+      case 'cpu':
+      case 'memory':
+        return Icons.memory_outlined;
+      case 'gpu':
+        return Icons.videogame_asset_outlined;
+      case 'motherboard':
+      case 'motherboard-controller':
+        return Icons.developer_board_outlined;
+      default:
+        return Icons.devices_other_outlined;
+    }
+  }
+
+  String _hardwareSensorLabel(Map<String, dynamic> sensor) {
+    final kind = (sensor['kind'] as String? ?? 'sensor').trim();
+    final value = sensor['value'];
+    final unit = (sensor['unit'] as String? ?? '').trim();
+    final state = (sensor['state'] as String? ?? '').trim();
+    final isTurkish = Localizations.localeOf(context).languageCode == 'tr';
+    final label = switch (kind) {
+      'temperature' => isTurkish ? 'Sıcaklık' : 'Temperature',
+      'fan-speed' => isTurkish ? 'Fan devri' : 'Fan speed',
+      'utilization' => isTurkish ? 'Kullanım' : 'Utilization',
+      'memory-used' => isTurkish ? 'Kullanılan bellek' : 'Memory used',
+      'memory-total' => isTurkish ? 'Toplam bellek' : 'Total memory',
+      'power' => isTurkish ? 'Güç' : 'Power',
+      'clock' => isTurkish ? 'Saat hızı' : 'Clock',
+      _ => kind,
+    };
+    if (value is num && (state == 'available' || state == 'stale')) {
+      final number = kind == 'temperature' || kind == 'power'
+          ? value.toStringAsFixed(1)
+          : value.toStringAsFixed(0);
+      final suffix = switch (unit) {
+        'celsius' => ' °C',
+        'rpm' => ' RPM',
+        'percent' => '%',
+        'watts' => ' W',
+        'megahertz' => ' MHz',
+        'bytes' => ' B',
+        _ => unit.isEmpty ? '' : ' $unit',
+      };
+      return '$label: $number$suffix';
+    }
+    return '$label: ${_hardwarePresenceText(hardwareInventoryStatusIsPresent(state))}';
+  }
+
+  String _hardwareCapabilityLabel(Map<String, dynamic> capability) {
+    final name = (capability['name'] as String? ?? 'capability').trim();
+    final state = capability['state'] as String?;
+    final canOperate = capability['read'] == true || capability['write'] == true;
+    final present = hardwareInventoryStatusIsPresent(
+      state,
+      hasDiscoveredDevice: canOperate,
+    );
+    return '$name: ${_hardwarePresenceText(present)}';
+  }
+
+  Widget _buildDiscoveredHardwareTile(Map<String, dynamic> device) {
+    final rawIdentity = device['identity'];
+    final identity = rawIdentity is Map
+        ? Map<String, dynamic>.from(rawIdentity)
+        : const <String, dynamic>{};
+    final vendor = (identity['vendor'] as String? ?? '').trim();
+    final model = (identity['model'] as String? ?? '').trim();
+    final deviceClass = (identity['deviceClass'] as String? ?? '').trim();
+    final driver = (identity['driver'] as String? ?? '').trim();
+    final title = model.isNotEmpty
+        ? model
+        : (vendor.isNotEmpty ? vendor : _hardwareClassLabel(deviceClass));
+    final sensors = ((device['sensors'] as List?) ?? const <dynamic>[])
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
+    final capabilities = ((device['capabilities'] as List?) ?? const <dynamic>[])
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
+    final actuators = ((device['actuators'] as List?) ?? const <dynamic>[])
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
+    final isTurkish = Localizations.localeOf(context).languageCode == 'tr';
+
+    return SizedBox(
+      width: 360,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onSurface.withAlpha(8),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Theme.of(context).colorScheme.onSurface.withAlpha(18)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(_hardwareClassIcon(deviceClass), color: Theme.of(context).colorScheme.primary, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 3),
+                      Text(
+                        [vendor, _hardwareClassLabel(deviceClass)].where((value) => value.isNotEmpty).join(' • '),
+                        style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withAlpha(145)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(_hardwarePresenceText(true), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  side: BorderSide.none,
+                  backgroundColor: const Color(0xFF64D8CB).withAlpha(24),
+                  labelStyle: const TextStyle(color: Color(0xFF64D8CB)),
+                ),
+              ],
+            ),
+            if (driver.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                '${isTurkish ? 'Sürücü' : 'Driver'}: $driver',
+                style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withAlpha(155)),
+              ),
+            ],
+            if (sensors.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: sensors.map((sensor) => Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(_hardwareSensorLabel(sensor), style: const TextStyle(fontSize: 10)),
+                  side: BorderSide.none,
+                )).toList(growable: false),
+              ),
+            ],
+            if (capabilities.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(isTurkish ? 'Yetenekler' : 'Capabilities', style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withAlpha(135))),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: capabilities.map((capability) => Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(_hardwareCapabilityLabel(capability), style: const TextStyle(fontSize: 10)),
+                  side: BorderSide.none,
+                )).toList(growable: false),
+              ),
+            ],
+            if (actuators.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                actuators.map((actuator) {
+                  final kind = actuator['kind'] as String? ?? 'actuator';
+                  final writable = actuator['writable'] == true;
+                  final access = writable
+                      ? (isTurkish ? 'yazılabilir' : 'writable')
+                      : (isTurkish ? 'salt okunur / kısıtlı' : 'read-only / restricted');
+                  return '$kind: ${_hardwarePresenceText(true)} ($access)';
+                }).join(' • '),
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withAlpha(145)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHardwareIdentityCard() {
-    final detected = _hardwareDetectionStatus == 'ok';
+    final detected = _hasDetectedHardware;
+    final isTurkish = Localizations.localeOf(context).languageCode == 'tr';
     return _Panel(
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
       child: Column(
@@ -3951,12 +4189,28 @@ Attach this archive to a support issue only after reviewing it for personal info
               _hardwareIdentityTile(Icons.drive_file_rename_outline, _tr('gpuDriverLabel'), _gpuDriver),
             ],
           ),
+          if (_hardwareDevices.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+              isTurkish ? 'Algılanan donanımlar' : 'Detected hardware',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              children: _hardwareDevices.map(_buildDiscoveredHardwareTile).toList(growable: false),
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
               Icon(Icons.verified_outlined, size: 16, color: detected ? const Color(0xFF64D8CB) : const Color(0xFFFFB454)),
               const SizedBox(width: 8),
-              Text(AppLocalizations.of(context).diagnosticPrivacy(_hardwareDetectionStatus), style: const TextStyle(fontSize: 11)),
+              Text(
+                AppLocalizations.of(context).diagnosticPrivacy(_hardwarePresenceText(detected)),
+                style: const TextStyle(fontSize: 11),
+              ),
             ],
           ),
         ],
