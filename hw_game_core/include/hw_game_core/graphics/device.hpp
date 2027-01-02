@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <optional>
+#include <source_location>
 #include <utility>
 #include <string>
 
@@ -30,13 +31,19 @@ struct GraphicsResult {
         return status == GraphicsStatus::success && value.has_value();
     }
 
-    [[nodiscard]] static GraphicsResult success(T result) {
-        return {GraphicsStatus::success, std::move(result), {}};
+    std::source_location source = std::source_location::current();
+
+    [[nodiscard]] static GraphicsResult success(
+        T result,
+        std::source_location source = std::source_location::current()) {
+        return {GraphicsStatus::success, std::move(result), {}, source};
     }
 
     [[nodiscard]] static GraphicsResult failure(
-        GraphicsStatus error, std::string message) {
-        return {error, std::nullopt, std::move(message)};
+        GraphicsStatus error,
+        std::string message,
+        std::source_location source = std::source_location::current()) {
+        return {error, std::nullopt, std::move(message), source};
     }
 };
 
