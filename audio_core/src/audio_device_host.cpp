@@ -12,6 +12,7 @@
 #include <cstring>
 #include <mutex>
 #include <thread>
+#include <stop_token>
 #include <utility>
 
 namespace hwcontrol::audio {
@@ -54,8 +55,7 @@ struct AudioDeviceHost::Impl {
   std::size_t partialSamples = 0;
   std::atomic<std::uint64_t> writeIndex{0};
   std::atomic<std::uint64_t> readIndex{0};
-  std::atomic<bool> analysisStop{false};
-  std::thread analysisThread;
+  std::jthread analysisThread;
   std::atomic<double> analysisSampleRateHz{48000.0};
   std::array<std::atomic<float>, kSpectrumBinCount> spectrumMagnitude{};
   std::atomic<float> spectrumPeakFrequencyHz{0.0F};
@@ -86,7 +86,6 @@ struct AudioDeviceHost::Impl {
     writeIndex.store(0, std::memory_order_relaxed);
     readIndex.store(0, std::memory_order_relaxed);
     partialSamples = 0;
-    analysisStop.store(false, std::memory_order_release);
     spectrumAvailable.store(false, std::memory_order_release);
     momentaryLufsAvailable.store(false, std::memory_order_relaxed);
     momentaryLufs.store(-120.0, std::memory_order_relaxed);
@@ -94,7 +93,7 @@ struct AudioDeviceHost::Impl {
     integratedLufs.store(-120.0, std::memory_order_relaxed);
     loudnessContiguous.store(true, std::memory_order_relaxed);
     try {
-      analysisThread = std::thread([this] {
+      analysisThread = std::jthread([this](std::stop_token stopToken) {
         AudioAnalyzer analyzer;
         SpectrumFrame frame;
         LoudnessMeter loudness;
@@ -104,7 +103,7 @@ struct AudioDeviceHost::Impl {
           const std::uint64_t read = readIndex.load(std::memory_order_relaxed);
           const std::uint64_t write = writeIndex.load(std::memory_order_acquire);
           if (read == write) {
-            if (analysisStop.load(std::memory_order_acquire)) break;
+            if (stopToken.stop_requested()) break;
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
             continue;
           }
@@ -138,15 +137,16 @@ struct AudioDeviceHost::Impl {
         }
       });
     } catch (...) {
-      analysisStop.store(true, std::memory_order_release);
       return false;
     }
     return true;
   }
 
   void stopAnalysisWorker() noexcept {
-    analysisStop.store(true, std::memory_order_release);
-    if (analysisThread.joinable()) analysisThread.join();
+    if (analysisThread.joinable()) {
+      analysisThread.request_stop();
+      analysisThread.join();
+    }
   }
 
   void enqueueSpectrumSample(float sample) noexcept {
