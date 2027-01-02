@@ -10,6 +10,8 @@
 
 The bridge adds an additive `hardwareDevices` field to the existing metrics response. It is populated by `discoverRuntimeHardwareDevices()`; the established metrics and fan-control fields remain unchanged.
 
+The Flutter dashboard consumes this list as a dynamic inventory and renders one card per discovered device, including vendor/model identity, available sensor readings, capabilities and actuator access state. Presence is intentionally separate from capability availability: `partial`, `limited`, `incomplete`, `degraded`, `stale` and permission-limited states remain visible as **Present** when a device or component has been discovered. `unavailable` or `unsupported` capabilities are not presented as operational, and a known device remains present even when one of its capabilities is unavailable.
+
 Each discovered record is validated with `HardwareDevice.Validate()`. Device IDs are opaque 16-character SHA-256 prefixes. Raw sysfs paths and serial numbers are not included in the API model. PCI GPU discovery uses the PCI vendor, product and class identifiers. hwmon interfaces are associated with their PCI device when the kernel exposes the standard `device` symlink; otherwise they are represented as an embedded controller without guessing a GPU vendor.
 
 ## Linux capabilities
