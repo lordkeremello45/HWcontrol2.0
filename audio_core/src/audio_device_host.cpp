@@ -109,7 +109,7 @@ struct AudioDeviceHost::Impl {
           }
           const auto& samples = spectrumQueue[static_cast<std::size_t>(read % kSpectrumQueueSlots)];
           if (loudnessReady && loudnessContiguous.load(std::memory_order_relaxed)) {
-            loudness.process(samples.data(), kFftSize);
+            loudness.process(std::span<const float>{samples});
             // Integrated gating scans accumulated blocks; refresh at 10 Hz on
             // this worker, never on the real-time device callback.
             if (++windowsSinceLoudnessRead >= 5) {
@@ -121,7 +121,7 @@ struct AudioDeviceHost::Impl {
               integratedLufs.store(levels.integratedLufs, std::memory_order_relaxed);
             }
           }
-          if (analyzer.analyze(samples.data(), kFftSize,
+          if (analyzer.analyze(std::span<const float>{samples},
                                analysisSampleRateHz.load(std::memory_order_relaxed), frame)) {
             for (std::size_t i = 0; i < kSpectrumBinCount; ++i) {
               spectrumMagnitude[i].store(frame.magnitude[i], std::memory_order_relaxed);
@@ -227,7 +227,7 @@ struct AudioDeviceHost::Impl {
         inSquares += static_cast<double>(value) * static_cast<double>(value);
       }
 
-      const std::uint64_t limitedInBlock = self->engine.process(scratch.data(), blockFrames);
+      const std::uint64_t limitedInBlock = self->engine.process(std::span<float>{scratch.data(), sampleCount});
       self->limitedSamples.fetch_add(limitedInBlock, std::memory_order_relaxed);
       for (std::size_t i = 0; i < sampleCount; ++i) {
         const float value = scratch[i];
