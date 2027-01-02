@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 namespace hwcontrol::audio {
@@ -22,6 +23,10 @@ class LoudnessMeter final {
  public:
   bool configure(double sampleRateHz) noexcept;
   void process(const float* interleavedStereo, std::size_t frameCount);
+  void process(std::span<const float> interleavedStereo) {
+    if (interleavedStereo.size() % 2U != 0U) return;
+    process(interleavedStereo.data(), interleavedStereo.size() / 2U);
+  }
   LoudnessMetrics metrics() const noexcept;
   void reset() noexcept;
 
