@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 namespace hwcontrol::audio {
 
@@ -65,6 +66,12 @@ class AudioEngine final {
   // float samples. No allocation, locks, I/O, or logging occurs here.
   // Returns the number of samples constrained by the enabled limiter in this block.
   std::uint64_t process(float* interleavedStereo, std::size_t frameCount) noexcept;
+  // Size-aware C++20 interface. Odd sample counts are rejected without
+  // touching the buffer; the pointer overload remains for ABI/source compatibility.
+  std::uint64_t process(std::span<float> interleavedStereo) noexcept {
+    if (interleavedStereo.size() % kChannelCount != 0U) return 0;
+    return process(interleavedStereo.data(), interleavedStereo.size() / kChannelCount);
+  }
 
   const AudioMetrics& metrics() const noexcept { return metrics_; }
   void reset() noexcept;
