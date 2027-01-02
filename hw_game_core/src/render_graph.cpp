@@ -165,8 +165,9 @@ RenderGraphPlan RenderGraph::compile() const {
 
     std::vector<std::size_t> indegree(pass_count, 0);
     for (auto& outgoing : edges) {
-        std::sort(outgoing.begin(), outgoing.end());
-        outgoing.erase(std::unique(outgoing.begin(), outgoing.end()), outgoing.end());
+        std::ranges::sort(outgoing);
+        const auto uniqueEnd = std::ranges::unique(outgoing);
+        outgoing.erase(uniqueEnd.begin(), uniqueEnd.end());
         plan.dependency_count += outgoing.size();
         for (const auto destination : outgoing) {
             ++indegree[destination];
