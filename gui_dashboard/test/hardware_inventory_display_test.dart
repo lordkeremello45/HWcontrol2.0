@@ -7,6 +7,7 @@ void main() {
       expect(hardwareInventoryStatusIsPresent('partial'), isTrue);
       expect(hardwareInventoryStatusIsPresent('limited'), isTrue);
       expect(hardwareInventoryStatusIsPresent('incomplete'), isTrue);
+      expect(hardwareInventoryStatusIsPresent('stale'), isTrue);
     });
 
     test('keeps unavailable capabilities unavailable without a device', () {
