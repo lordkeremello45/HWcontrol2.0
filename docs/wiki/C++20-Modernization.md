@@ -27,12 +27,12 @@ This document corrects an inaccurate statement in the initial research summary: 
 
 | Feature | Decision | HWcontrol2.0 application |
 |---|---|---|
-| Concepts / requires | Adopt when generic contracts exist | Sensor/adapter and rendering templates only when actual templates need constraints |
+| Concepts / requires | Adopted | Constrain GPU bitmask operators to the two intended usage enums; compile-time negative tests reject unrelated enums |
 | std::span | Adopt | Audio/DSP input and output buffers; avoids pointer/length mismatch |
 | std::jthread / stop_token | Adopt | Audio analysis worker lifecycle and cooperative shutdown |
 | Ranges algorithms | Adopt selectively | Render-graph dependency sorting/deduplication |
 | std::chrono | Continue using | Sampling intervals, timeouts, callback timing and scheduling |
-| std::source_location | Conditional | Add only when a common native diagnostic/logging API is introduced |
+| std::source_location | Adopted | GraphicsResult captures the factory call site for backend failure diagnostics without formatting or logging on the hot path |
 | std::format | Defer | Verify standard-library support on all release toolchains first; not required for correctness |
 | Coroutines | Defer | No project-wide coroutine task/executor contract currently exists |
 | Modules | Defer | Toolchain/build-system integration and third-party header ecosystem do not justify migration yet |
@@ -61,15 +61,23 @@ The audio analysis worker now uses std::jthread and receives a std::stop_token. 
 
 The real-time callback remains independent of this worker and does not wait for analysis capacity. The queue's existing drop-on-full behavior is preserved.
 
-### 4.3 Ranges in render graph
+### 4.3 Concepts in Game Core
+
+The GPU bitmask helpers are constrained with a named C++20 concept that permits only BufferUsage and TextureUsage. The previous requires-expression accepted any type that could be cast to uint32_t, which was broader than the intended API. Compile-time assertions verify that the two usage enums are accepted and unrelated enums are rejected.
+
+### 4.4 Source-location diagnostics
+
+GraphicsResult::success and GraphicsResult::failure capture the caller's std::source_location by default. This preserves the file, line, and function metadata with the result so backend failures can be traced to their creation site. The metadata is not automatically logged or exposed in UI text; consumers decide how to use it. The feature smoke test checks the standard-library facility.
+
+### 4.5 Ranges in render graph
 
 Render-graph dependency lists use std::ranges::sort and std::ranges::unique. The final vector erase remains explicit. This is a local readability improvement; it is not claimed to be a runtime performance optimization.
 
-### 4.4 Cross-platform standard-library smoke test
+### 4.6 Cross-platform standard-library smoke test
 
-The root CMake build now registers tests/cpp20_feature_smoke.cpp when BUILD_TESTING is enabled. It compiles and executes the adopted C++20 standard-library surface: std::span, std::ranges algorithms/views, std::jthread, and std::stop_token. This catches toolchain/standard-library gaps in CI instead of assuming that the language mode flag is sufficient.
+The root CMake build now registers tests/cpp20_feature_smoke.cpp when BUILD_TESTING is enabled. It compiles and executes the adopted C++20 standard-library surface: std::span, std::ranges algorithms/views, std::jthread, std::stop_token, and std::source_location. This catches toolchain/standard-library gaps in CI instead of assuming that the language mode flag is sufficient.
 
-### 4.5 Audio unit tests
+### 4.7 Audio unit tests
 
 Audio unit tests cover:
 - span-based DSP processing and frame-count derivation;
@@ -159,7 +167,7 @@ Physical hardware behavior (sensors, fan control, device permissions, and actual
 
 The following are intentionally not added in this pass:
 
-- A generic Concepts framework without real template consumers.
+- A generic Concepts framework beyond the concrete GPU bitmask contract.
 - A new logging framework solely to use source_location.
 - Modules or coroutines without a build/runtime architecture.
 - std::format before the minimum compiler/stdlib matrix is fixed.
