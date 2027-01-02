@@ -21,7 +21,14 @@ bool hardwareInventoryStatusIsPresent(
     'stale',
   };
 
-  if (presentStatuses.contains(status)) return true;
+  if (presentStatuses.contains(status) ||
+      status.contains('partial') ||
+      status.contains('limited') ||
+      status.contains('incomplete') ||
+      status.contains('degraded') ||
+      status.contains('stale')) {
+    return true;
+  }
 
   // Explicitly unavailable/unsupported means the capability is not usable,
   // but a separately discovered device still remains physically present.
