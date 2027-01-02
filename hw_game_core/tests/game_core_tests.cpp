@@ -4,6 +4,7 @@
 #include "hw_game_core/graphics/render_graph.hpp"
 #include "hw_game_core/graphics/vendor_extensions.hpp"
 
+#include <concepts>
 #include <cstdlib>
 #include <iostream>
 #include <vector>
@@ -22,6 +23,11 @@ int failures = 0;
     } while (false)
 
 using namespace hwcontrol::game::graphics;
+
+static_assert(GraphicsBitmaskEnum<BufferUsage>);
+static_assert(GraphicsBitmaskEnum<TextureUsage>);
+static_assert(!GraphicsBitmaskEnum<QueueType>);
+static_assert(!GraphicsBitmaskEnum<GraphicsStatus>);
 
 BackendCandidate ready(GraphicsApi api, bool compute = false) {
     return BackendCandidate{
@@ -57,6 +63,8 @@ void test_gpu_contracts() {
     CHECK(!failure.ok());
     CHECK(!failure.value.has_value());
     CHECK(failure.status == GraphicsStatus::device_lost);
+    CHECK(failure.source.line() > 0U);
+    CHECK(failure.source.file_name()[0] != '\\0');
 }
 
 void test_vendor_extension_contracts() {
